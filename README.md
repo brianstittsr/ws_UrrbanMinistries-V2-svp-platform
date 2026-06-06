@@ -1,15 +1,16 @@
-# Strategic Value+ Platform
+# Urban Ministries Automation Platform
 
-A modern **Next.js 14+** application serving as both a **marketing website** and an **intelligent business orchestration platform** for Strategic Value Plus.
+A modern **Next.js 14+** application serving as a **healthcare and food resource control center** for Urban Ministries of Wake County.
 
 ## Overview
 
-Strategic Value+ helps small- and mid-sized U.S. manufacturers (25-500 employees) win OEM contracts through supplier qualification, ISO certification, and operational readiness.
+Urban Ministries Automation Platform helps the Open Door Clinic serve uninsured adults by automating intake, referral tracking, and client communications—reducing administrative burden while improving patient experience.
 
 This platform unifies:
-- **Marketing Website** - Lead capture, service showcase, event promotion
-- **Business Portal** - Command center, pipeline management, affiliate coordination
-- **AI Intelligence** - Natural language queries across business data
+- **Kiosk Intake** - Multi-modal patient intake (English, Spanish, pictures, voice)
+- **Referral Tracking** - Closed-loop referral management with automated follow-up
+- **Client Communications** - Automated renewal reminders and appointment confirmations
+- **Workflow Management** - Admin dashboard for managing care workflows
 
 ## Tech Stack
 
@@ -19,6 +20,9 @@ This platform unifies:
 - **Icons:** Lucide React
 - **State Management:** Zustand
 - **Data Fetching:** TanStack React Query
+- **Database:** Firebase Firestore
+- **Authentication:** Firebase Auth + NextAuth.js
+- **Storage:** Firebase Storage
 
 ## Getting Started
 
@@ -45,76 +49,86 @@ Open [http://localhost:3000](http://localhost:3000) to view the application.
 ## Project Structure
 
 ```
-svp-platform/
+urban-ministries-platform/
 ├── app/
 │   ├── (marketing)/          # Public marketing pages
 │   │   ├── page.tsx          # Homepage
 │   │   ├── about/
 │   │   ├── contact/
-│   │   ├── v-edge/
 │   │   └── ...
 │   ├── (portal)/             # Authenticated portal
 │   │   └── portal/
 │   │       ├── command-center/
-│   │       ├── opportunities/
-│   │       ├── projects/
-│   │       ├── affiliates/
-│   │       ├── customers/
-│   │       ├── meetings/
-│   │       ├── rocks/
+│   │       ├── patients/
+│   │       ├── referrals/
+│   │       ├── communications/
 │   │       ├── documents/
-│   │       └── ask/          # AI query interface
+│   │       ├── kiosk-admin/
+│   │       └── urban-ministries/
+│   ├── kiosk-interview/      # Kiosk patient intake
+│   ├── kiosk-intake/         # Legacy intake redirect
 │   ├── api/                  # API routes
+│   │   └── kiosk/            # Kiosk API endpoints
 │   ├── layout.tsx
 │   └── globals.css
 ├── components/
 │   ├── ui/                   # shadcn/ui components
 │   ├── marketing/            # Marketing page components
 │   ├── portal/               # Portal components
+│   ├── kiosk/                # Kiosk-specific components
 │   └── shared/               # Shared components
 ├── lib/                      # Utilities
+│   ├── kiosk-interview-questions.ts
+│   ├── date-utils.ts
+│   └── ...
+├── hooks/                    # Custom React hooks
+│   ├── use-kiosk-persistence.ts
+│   ├── use-speech-recognition.ts
+│   └── ...
 ├── types/                    # TypeScript types
+│   └── kiosk-interview.ts
 └── public/                   # Static assets
 ```
 
 ## Key Features
 
-### Marketing Website
-- **Homepage** with hero, services overview, testimonials
-- **Service Pages** for V+ EDGE, TwinEDGE, IntellEDGE
-- **Contact Form** with lead capture
-- **About Page** with team and mission
+### Kiosk Intake
+- **Multi-Modal Input** - English, Spanish, picture-based navigation, voice input/output
+- **Auto-Save** - Draft saving for incomplete applications
+- **Document Upload** - Secure file handling with drag-and-drop
+- **Validation** - Real-time eligibility checks and form validation
 
-### Business Portal
-- **Command Center** - Real-time dashboard with pipeline, projects, rocks
-- **Opportunities** - Sales pipeline management
-- **Projects** - Active engagement tracking
-- **Affiliates** - Network capability directory
-- **Customers** - CRM functionality
-- **Meetings** - Schedule and AI-extracted insights
-- **Rocks** - 90-day goal tracking (EOS methodology)
-- **Documents** - File management and sharing
-- **Ask IntellEDGE** - AI-powered business queries
+### Referral Tracking
+- **Closed-Loop Management** - Track referrals from initiation to completion
+- **Automated Follow-up** - Alerts when human intervention needed
+- **Status Dashboard** - Real-time referral status tracking
+- **Provider Integration** - Integration with external healthcare providers
+
+### Client Communications
+- **Automated Reminders** - Renewal reminders and appointment confirmations
+- **Template System** - Reusable message templates
+- **Multi-Channel** - Email, SMS, and in-app notifications
+- **Personalization** - Dynamic content based on patient data
 
 ## Environment Variables
 
 Create a `.env.local` file with:
 
 ```env
-# Database
-DATABASE_URL="postgresql://..."
+# Firebase
+NEXT_PUBLIC_FIREBASE_API_KEY="..."
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN="..."
+NEXT_PUBLIC_FIREBASE_PROJECT_ID="..."
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET="..."
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID="..."
+NEXT_PUBLIC_FIREBASE_APP_ID="..."
 
 # Authentication
 NEXTAUTH_URL="http://localhost:3000"
 NEXTAUTH_SECRET="your-secret-key"
 
-# AI
+# AI Services
 OPENAI_API_KEY="sk-..."
-
-# Integrations (Phase 2)
-GHL_API_KEY="..."
-FIREFLIES_API_KEY="..."
-MATTERMOST_URL="..."
 
 # Accessibility (UserWay)
 NEXT_PUBLIC_USERWAY_ACCOUNT_ID="your-userway-account-id"
@@ -152,26 +166,27 @@ Or use the Vercel Dashboard for automatic deployments from GitHub.
 - [x] Marketing website
 - [x] Portal layout and navigation
 - [x] Command Center dashboard
-- [x] Core portal pages (opportunities, projects, affiliates, etc.)
-- [x] Ask IntellEDGE UI
+- [x] Kiosk interview system with multi-modal input
+- [x] Referral tracking system
+- [x] Patient intake automation
 
 ### Phase 2 (Next)
 - [ ] Authentication with NextAuth.js
-- [ ] Database integration with Prisma
-- [ ] Go High Level CRM integration
-- [ ] FireFlies meeting intelligence
+- [ ] Database integration with Firestore
+- [ ] Electronic health record (EHR) integration
+- [ ] Automated eligibility verification
 
 ### Phase 3 (Future)
-- [ ] Mattermost integration
-- [ ] Real AI-powered queries
-- [ ] Affiliate matching engine
-- [ ] Customer portal
+- [ ] AI-powered care recommendations
+- [ ] Resource matching engine
+- [ ] Community partner integration
+- [ ] Advanced analytics and reporting
 
 ## License
 
-Proprietary - Strategic Value+ Solutions
+Proprietary - Urban Ministries of Wake County
 
 ## Contact
 
-- Website: [strategicvalueplus.com](https://strategicvalueplus.com)
-- Email: info@strategicvalueplus.com
+- Website: [urbanmin.org](https://www.urbanmin.org/)
+- Email: info@urbanmin.org
