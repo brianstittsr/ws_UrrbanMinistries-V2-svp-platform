@@ -93,6 +93,30 @@ export default function KioskInterviewPage() {
     setState((prev) => ({ ...prev, language: lang }));
   };
 
+  // Sum of all income-source answers, used to pre-fill and confirm the
+  // total monthly income question
+  const incomeSourceFields = [
+    "incomeInfo.incomeSources.employment",
+    "incomeInfo.incomeSources.unemployment",
+    "incomeInfo.incomeSources.retirement",
+    "incomeInfo.incomeSources.socialSecurity",
+    "incomeInfo.incomeSources.veteran",
+    "incomeInfo.incomeSources.other",
+  ];
+  const calculatedMonthlyTotal = incomeSourceFields.reduce((sum, field) => {
+    const raw = String(state.answers[field] ?? "0").replace(/[^0-9.-]/g, "");
+    return sum + (parseFloat(raw) || 0);
+  }, 0);
+
+  // Household total = patient income + each household member's income
+  const calculatedHouseholdTotal = [0, 1, 2, 3, 4].reduce(
+    (sum, i) => {
+      const raw = String(state.answers[`householdInfo.members[${i}].monthlyIncome`] ?? "0").replace(/[^0-9.-]/g, "");
+      return sum + (parseFloat(raw) || 0);
+    },
+    calculatedMonthlyTotal
+  );
+
   const handleBegin = async () => {
     if (!applicationId) {
       await createNewApplication();
@@ -353,6 +377,15 @@ export default function KioskInterviewPage() {
           isSaving={isSaving}
           lastSaved={lastSaved}
           applicationId={applicationId}
+          computedValue={
+            currentQuestion.id === "incomeInfo_monthlyTotal"
+              ? calculatedMonthlyTotal
+              : currentQuestion.id === "incomeInfo_yearlyTotal"
+              ? calculatedMonthlyTotal * 12
+              : currentQuestion.id === "householdInfo_totalHouseholdIncome"
+              ? calculatedHouseholdTotal
+              : undefined
+          }
           progress={{
             current: globalQuestionIndex + 1,
             total: totalQuestions,

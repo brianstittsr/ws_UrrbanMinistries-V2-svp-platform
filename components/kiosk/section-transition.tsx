@@ -87,7 +87,7 @@ export function SectionTransition({
               <Button
                 size="lg"
                 onClick={onNext}
-                className="w-full bg-blue-600 hover:bg-blue-700"
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white"
               >
                 {language === "english" ? "Continue" : "Continuar"}
                 <ArrowRight className="h-5 w-5 ml-2" />
@@ -97,7 +97,7 @@ export function SectionTransition({
             <Button
               size="lg"
               onClick={onNext}
-              className="w-full bg-blue-600 hover:bg-blue-700"
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white"
             >
               {language === "english" ? "Continue" : "Continuar"}
               <ArrowRight className="h-5 w-5 ml-2" />

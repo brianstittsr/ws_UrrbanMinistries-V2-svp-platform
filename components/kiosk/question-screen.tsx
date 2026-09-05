@@ -37,6 +37,8 @@ interface QuestionScreenProps {
   isSaving?: boolean;
   lastSaved?: Date | null;
   applicationId?: string | null;
+  /** Pre-calculated value (e.g. summed income) shown for confirmation */
+  computedValue?: number;
   progress: {
     current: number;
     total: number;
@@ -118,6 +120,14 @@ const iconMap: Record<string, string> = {
 
 const TEXT_INPUTS = new Set(["text", "phone", "currency"]);
 
+// Currency questions that show a calculated value to confirm (Yes saves it,
+// No goes back to edit) instead of manual entry
+const CONFIRM_SUM_IDS = new Set([
+  "incomeInfo_monthlyTotal",
+  "incomeInfo_yearlyTotal",
+  "householdInfo_totalHouseholdIncome",
+]);
+
 export function QuestionScreen({
   question,
   answer,
@@ -132,6 +142,7 @@ export function QuestionScreen({
   isSaving,
   lastSaved,
   applicationId,
+  computedValue,
   progress,
 }: QuestionScreenProps) {
   // Re-init local state whenever the question id changes — prevents the
@@ -315,6 +326,55 @@ export function QuestionScreen({
         );
 
       case "currency":
+        // Calculated totals: show the computed value and ask for
+        // confirmation instead of manual entry
+        if (CONFIRM_SUM_IDS.has(question.id) && computedValue !== undefined) {
+          const computedStr = String(computedValue);
+          const en = language === "english";
+          const confirmLabel = question.id === "incomeInfo_monthlyTotal"
+            ? (en ? "Your income sources add up to:" : "Sus fuentes de ingresos suman:")
+            : question.id === "incomeInfo_yearlyTotal"
+            ? (en ? "Your monthly income multiplied by 12:" : "Su ingreso mensual multiplicado por 12:")
+            : (en
+              ? "Your income plus all household members' income adds up to:"
+              : "Su ingreso más el de los miembros del hogar suma:");
+          return (
+            <div>
+              <div className="bg-blue-50 border-2 border-blue-200 rounded-lg p-8 text-center mb-4">
+                <p className="text-base text-blue-600 font-medium mb-2">
+                  {confirmLabel}
+                </p>
+                <p className="text-5xl font-bold text-gray-900">
+                  ${computedValue.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </p>
+              </div>
+              <div className="flex gap-4">
+                <Button
+                  variant={localValue === computedStr ? "default" : "outline"}
+                  size="lg"
+                  onClick={() => commit(computedStr)}
+                  className="flex-1 h-32 flex-col gap-1 text-xl"
+                >
+                  <span className="text-5xl">👍</span>
+                  <span className="font-medium">
+                    {language === "english" ? "Yes, that's correct" : "Sí, es correcto"}
+                  </span>
+                </Button>
+                <Button
+                  variant="outline"
+                  size="lg"
+                  onClick={onBack}
+                  className="flex-1 h-32 flex-col gap-1 text-xl"
+                >
+                  <span className="text-5xl">✏️</span>
+                  <span className="font-medium">
+                    {language === "english" ? "No, let me edit" : "No, editar"}
+                  </span>
+                </Button>
+              </div>
+            </div>
+          );
+        }
         return (
           <div className="relative">
             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-3xl text-gray-500">$</span>
@@ -432,9 +492,11 @@ export function QuestionScreen({
     }
   };
 
+  const isConfirmSum = CONFIRM_SUM_IDS.has(question.id) && computedValue !== undefined;
   const showKeyboard =
     (TEXT_INPUTS.has(question.inputType) || question.inputType === "date") &&
-    question.inputType !== "info";
+    question.inputType !== "info" &&
+    !isConfirmSum;
   const kbLayout =
     question.inputType === "phone"
       ? "phone"
@@ -448,7 +510,7 @@ export function QuestionScreen({
 
   // Required questions must have a usable answer before Next is enabled
   const nextDisabled =
-    question.required &&
+    (question.required || isConfirmSum) &&
     question.inputType !== "info" &&
     (question.inputType === "multi_select"
       ? !Array.isArray(localValue) || localValue.length === 0

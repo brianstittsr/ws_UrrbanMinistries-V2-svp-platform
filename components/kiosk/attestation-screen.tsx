@@ -66,7 +66,7 @@ export function AttestationScreen({ paragraph, language, onAcknowledge, onAudio 
             size="lg"
             onClick={handleAcknowledge}
             disabled={acknowledged}
-            className="w-full bg-purple-600 hover:bg-purple-700 py-6 text-lg"
+            className="w-full bg-purple-600 hover:bg-purple-700 py-6 text-lg text-white"
           >
             {acknowledged ? (
               <>

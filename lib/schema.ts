@@ -1735,7 +1735,7 @@ export interface KioskSpaApplicationDoc {
     additionalIdType?: string;
     additionalIdExpiration?: string;
     maritalStatus: string;
-    legallyMarried: string;
+    legallyMarried?: string;
     race: string;
     ethnicity: string;
     residentialAddress: {
