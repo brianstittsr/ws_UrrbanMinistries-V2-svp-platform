@@ -36,7 +36,6 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import {
-  Factory,
   LayoutDashboard,
   Target,
   FolderKanban,
@@ -44,7 +43,6 @@ import {
   Building,
   FileText,
   Calendar,
-  CalendarDays,
   CheckSquare,
   MessageSquare,
   Bell,
@@ -54,28 +52,19 @@ import {
   ChevronDown,
   ChevronRight,
   Sparkles,
-  Handshake,
-  DollarSign,
   User,
   ImageIcon,
-  Shield,
   Rocket,
   Battery,
   UserCog,
   Building2,
-  Search,
-  Linkedin,
-  FileSignature,
-  Bot,
-  Plug,
-  Bug,
   Heart,
   Phone,
   CalendarClock,
   Eye,
   EyeOff,
   UserCheck,
-  Database,
+  Bug,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -86,30 +75,21 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import type { LucideIcon } from "lucide-react";
 
-const mainNavItems: { title: string; href: string; icon: any; badge?: string }[] = [
+type NavItem = { title: string; href: string; icon: LucideIcon; badge?: string };
+
+// Modules not related to Urban Ministries
+const otherModulesItems: NavItem[] = [
   {
     title: "Dashboard",
     href: "/portal",
     icon: LayoutDashboard,
   },
-];
-
-const workItems = [
   {
     title: "Documents",
     href: "/portal/documents",
     icon: FileText,
-  },
-  {
-    title: "Calendar",
-    href: "/portal/calendar",
-    icon: Calendar,
-  },
-  {
-    title: "Meetings",
-    href: "/portal/meetings",
-    icon: Users,
   },
   {
     title: "Rocks",
@@ -121,13 +101,10 @@ const workItems = [
     href: "/portal/bug-tracker",
     icon: Bug,
   },
-];
-
-const adminItems = [
   {
-    title: "Team Members",
-    href: "/portal/admin/team-members",
-    icon: UserCog,
+    title: "Ask IntellEDGE",
+    href: "/portal/ask",
+    icon: Sparkles,
   },
   {
     title: "Strategic Partners",
@@ -150,19 +127,57 @@ const adminItems = [
     icon: CalendarClock,
   },
   {
-    title: "Zenthium Referrals",
-    href: "/portal/admin/zenthium-referrals",
-    icon: Database,
-    badge: "NEW",
+    title: "Initiatives",
+    href: "/portal/admin/initiatives",
+    icon: Rocket,
+  },
+  {
+    title: "TBMNC Suppliers",
+    href: "/portal/admin/initiatives/tbmnc",
+    icon: Battery,
   },
 ];
 
-const urbanMinistriesItems: { title: string; href: string; icon: any; badge?: string }[] = [
+// Urban Ministries — Overview
+const urbanMinistriesOverviewItems: NavItem[] = [
+  {
+    title: "Command Center",
+    href: "/portal/command-center",
+    icon: LayoutDashboard,
+  },
   {
     title: "Dashboard",
     href: "/portal/admin/urban-ministries",
-    icon: LayoutDashboard,
+    icon: Heart,
   },
+];
+
+// Urban Ministries — Tracking
+const urbanMinistriesTrackingItems: NavItem[] = [
+  {
+    title: "Calendar",
+    href: "/portal/calendar",
+    icon: Calendar,
+  },
+  {
+    title: "Team Members",
+    href: "/portal/admin/team-members",
+    icon: UserCog,
+  },
+  {
+    title: "Meetings",
+    href: "/portal/meetings",
+    icon: Users,
+  },
+  {
+    title: "Availability",
+    href: "/portal/availability",
+    icon: CalendarClock,
+  },
+];
+
+// Urban Ministries — Programs
+const urbanMinistriesItems: NavItem[] = [
   {
     title: "Kiosk Intake Admin",
     href: "/portal/admin/urban-ministries/kiosk",
@@ -192,27 +207,6 @@ const urbanMinistriesItems: { title: string; href: string; icon: any; badge?: st
   },
 ];
 
-const initiativeItems = [
-  {
-    title: "Initiatives",
-    href: "/portal/admin/initiatives",
-    icon: Rocket,
-  },
-  {
-    title: "TBMNC Suppliers",
-    href: "/portal/admin/initiatives/tbmnc",
-    icon: Battery,
-  },
-];
-
-const aiItems = [
-  {
-    title: "Ask IntellEDGE",
-    href: "/portal/ask",
-    icon: Sparkles,
-  },
-];
-
 // All available roles for the role switcher
 const AVAILABLE_ROLES = [
   { value: "admin", label: "Admin" },
@@ -224,11 +218,9 @@ const AVAILABLE_ROLES = [
 
 // Export all nav items for use in settings
 export const ALL_NAV_ITEMS = [
-  ...mainNavItems.map(item => ({ ...item, section: "Navigation" })),
-  ...workItems.map(item => ({ ...item, section: "Work" })),
-  ...aiItems.map(item => ({ ...item, section: "Intelligence" })),
-  ...adminItems.map(item => ({ ...item, section: "Admin" })),
-  ...initiativeItems.map(item => ({ ...item, section: "Initiatives" })),
+  ...otherModulesItems.map(item => ({ ...item, section: "Other Modules" })),
+  ...urbanMinistriesOverviewItems.map(item => ({ ...item, section: "Urban Ministries" })),
+  ...urbanMinistriesTrackingItems.map(item => ({ ...item, section: "Urban Ministries" })),
   ...urbanMinistriesItems.map(item => ({ ...item, section: "Urban Ministries" })),
 ];
 
@@ -291,7 +283,7 @@ export function PortalSidebar() {
   }, []);
   
   // Filter nav items based on role-based visibility
-  const filterNavItems = (items: typeof mainNavItems) => {
+  const filterNavItems = (items: NavItem[]) => {
     return items.filter(item => {
       // If admin is not previewing, show all items
       if (isAdmin && !previewRole) return true;
@@ -315,17 +307,47 @@ export function PortalSidebar() {
   
   // Collapsible state for each section
   const [openSections, setOpenSections] = useState({
-    navigation: true,
-    work: true,
-    intelligence: true,
-    admin: false,
-    initiatives: false,
-    urbanMinistries: false,
+    urbanMinistries: true,
+    otherModules: false,
   });
 
   const toggleSection = (section: keyof typeof openSections) => {
     setOpenSections((prev) => ({ ...prev, [section]: !prev[section] }));
   };
+
+  const renderNavItems = (items: NavItem[], activeByPrefix = false) => {
+    return filterNavItems(items).map((item) => {
+      const hidden = isItemHidden(item.href);
+      return (
+        <SidebarMenuItem key={item.href} className={cn(hidden && isAdmin && !previewRole && "opacity-50")}>
+          <SidebarMenuButton
+            asChild
+            isActive={pathname === item.href || (activeByPrefix && pathname.startsWith(item.href))}
+            tooltip={item.title}
+          >
+            <Link href={item.href}>
+              <item.icon className="h-4 w-4" />
+              <span>{item.title}</span>
+              {hidden && isAdmin && !previewRole && (
+                <EyeOff className="h-3 w-3 ml-auto text-muted-foreground" />
+              )}
+            </Link>
+          </SidebarMenuButton>
+          {item.badge && !hidden && (
+            <SidebarMenuBadge className="bg-green-600 text-white">
+              {item.badge}
+            </SidebarMenuBadge>
+          )}
+        </SidebarMenuItem>
+      );
+    });
+  };
+
+  const renderSubLabel = (label: string) => (
+    <div className="px-2 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-sidebar-foreground/50">
+      {label}
+    </div>
+  );
 
   return (
     <Sidebar>
@@ -346,13 +368,13 @@ export function PortalSidebar() {
       </SidebarHeader>
 
       <SidebarContent>
-        {/* Main Navigation */}
-        <Collapsible open={openSections.navigation} onOpenChange={() => toggleSection("navigation")}>
+        {/* Urban Ministries */}
+        <Collapsible open={openSections.urbanMinistries} onOpenChange={() => toggleSection("urbanMinistries")}>
           <SidebarGroup>
             <CollapsibleTrigger asChild>
               <SidebarGroupLabel className="cursor-pointer hover:bg-sidebar-accent/50 rounded-md flex items-center justify-between pr-2">
-                <span>Navigation</span>
-                {openSections.navigation ? (
+                <span>Urban Ministries</span>
+                {openSections.urbanMinistries ? (
                   <ChevronDown className="h-4 w-4 text-sidebar-foreground/60" />
                 ) : (
                   <ChevronRight className="h-4 w-4 text-sidebar-foreground/60" />
@@ -362,126 +384,25 @@ export function PortalSidebar() {
             <CollapsibleContent>
               <SidebarGroupContent>
                 <SidebarMenu>
-                  {filterNavItems(mainNavItems).map((item) => {
-                    const hidden = isItemHidden(item.href);
-                    return (
-                      <SidebarMenuItem key={item.href} className={cn(hidden && isAdmin && !previewRole && "opacity-50")}>
-                        <SidebarMenuButton
-                          asChild
-                          isActive={pathname === item.href}
-                          tooltip={item.title}
-                        >
-                          <Link href={item.href}>
-                            <item.icon className="h-4 w-4" />
-                            <span>{item.title}</span>
-                            {hidden && isAdmin && !previewRole && (
-                              <EyeOff className="h-3 w-3 ml-auto text-muted-foreground" />
-                            )}
-                          </Link>
-                        </SidebarMenuButton>
-                        {item.badge && !hidden && (
-                          <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>
-                        )}
-                      </SidebarMenuItem>
-                    );
-                  })}
+                  {renderSubLabel("Overview")}
+                  {renderNavItems(urbanMinistriesOverviewItems)}
+                  {renderSubLabel("Tracking")}
+                  {renderNavItems(urbanMinistriesTrackingItems)}
+                  {renderSubLabel("Programs")}
+                  {renderNavItems(urbanMinistriesItems)}
                 </SidebarMenu>
               </SidebarGroupContent>
             </CollapsibleContent>
           </SidebarGroup>
         </Collapsible>
 
-        {/* Work Items */}
-        <Collapsible open={openSections.work} onOpenChange={() => toggleSection("work")}>
+        {/* Other Modules */}
+        <Collapsible open={openSections.otherModules} onOpenChange={() => toggleSection("otherModules")}>
           <SidebarGroup>
             <CollapsibleTrigger asChild>
               <SidebarGroupLabel className="cursor-pointer hover:bg-sidebar-accent/50 rounded-md flex items-center justify-between pr-2">
-                <span>Work</span>
-                {openSections.work ? (
-                  <ChevronDown className="h-4 w-4 text-sidebar-foreground/60" />
-                ) : (
-                  <ChevronRight className="h-4 w-4 text-sidebar-foreground/60" />
-                )}
-              </SidebarGroupLabel>
-            </CollapsibleTrigger>
-            <CollapsibleContent>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {filterNavItems(workItems).map((item) => {
-                    const hidden = isItemHidden(item.href);
-                    return (
-                      <SidebarMenuItem key={item.href} className={cn(hidden && isAdmin && !previewRole && "opacity-50")}>
-                        <SidebarMenuButton
-                          asChild
-                          isActive={pathname === item.href}
-                          tooltip={item.title}
-                        >
-                          <Link href={item.href}>
-                            <item.icon className="h-4 w-4" />
-                            <span>{item.title}</span>
-                            {hidden && isAdmin && !previewRole && (
-                              <EyeOff className="h-3 w-3 ml-auto text-muted-foreground" />
-                            )}
-                          </Link>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    );
-                  })}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </CollapsibleContent>
-          </SidebarGroup>
-        </Collapsible>
-
-        {/* AI */}
-        <Collapsible open={openSections.intelligence} onOpenChange={() => toggleSection("intelligence")}>
-          <SidebarGroup>
-            <CollapsibleTrigger asChild>
-              <SidebarGroupLabel className="cursor-pointer hover:bg-sidebar-accent/50 rounded-md flex items-center justify-between pr-2">
-                <span>Intelligence</span>
-                {openSections.intelligence ? (
-                  <ChevronDown className="h-4 w-4 text-sidebar-foreground/60" />
-                ) : (
-                  <ChevronRight className="h-4 w-4 text-sidebar-foreground/60" />
-                )}
-              </SidebarGroupLabel>
-            </CollapsibleTrigger>
-            <CollapsibleContent>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {filterNavItems(aiItems).map((item) => {
-                    const hidden = isItemHidden(item.href);
-                    return (
-                      <SidebarMenuItem key={item.href} className={cn(hidden && isAdmin && !previewRole && "opacity-50")}>
-                        <SidebarMenuButton
-                          asChild
-                          isActive={pathname === item.href}
-                          tooltip={item.title}
-                        >
-                          <Link href={item.href}>
-                            <item.icon className="h-4 w-4" />
-                            <span>{item.title}</span>
-                            {hidden && isAdmin && !previewRole && (
-                              <EyeOff className="h-3 w-3 ml-auto text-muted-foreground" />
-                            )}
-                          </Link>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    );
-                  })}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </CollapsibleContent>
-          </SidebarGroup>
-        </Collapsible>
-
-        {/* Admin */}
-        <Collapsible open={openSections.admin} onOpenChange={() => toggleSection("admin")}>
-          <SidebarGroup>
-            <CollapsibleTrigger asChild>
-              <SidebarGroupLabel className="cursor-pointer hover:bg-sidebar-accent/50 rounded-md flex items-center justify-between pr-2">
-                <span>Admin</span>
-                {openSections.admin ? (
+                <span>Other Modules</span>
+                {openSections.otherModules ? (
                   <ChevronDown className="h-4 w-4 text-sidebar-foreground/60" />
                 ) : (
                   <ChevronRight className="h-4 w-4 text-sidebar-foreground/60" />
@@ -509,109 +430,7 @@ export function PortalSidebar() {
                       </SidebarMenuBadge>
                     )}
                   </SidebarMenuItem>
-                  {filterNavItems(adminItems).map((item) => {
-                    const hidden = isItemHidden(item.href);
-                    return (
-                      <SidebarMenuItem key={item.href} className={cn(hidden && isAdmin && !previewRole && "opacity-50")}>
-                        <SidebarMenuButton
-                          asChild
-                          isActive={pathname === item.href || pathname.startsWith(item.href)}
-                          tooltip={item.title}
-                        >
-                          <Link href={item.href}>
-                            <item.icon className="h-4 w-4" />
-                            <span>{item.title}</span>
-                            {hidden && isAdmin && !previewRole && (
-                              <EyeOff className="h-3 w-3 ml-auto text-muted-foreground" />
-                            )}
-                          </Link>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    );
-                  })}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </CollapsibleContent>
-          </SidebarGroup>
-        </Collapsible>
-
-        {/* Urban Ministries */}
-        <Collapsible open={openSections.urbanMinistries} onOpenChange={() => toggleSection("urbanMinistries")}>
-          <SidebarGroup>
-            <CollapsibleTrigger asChild>
-              <SidebarGroupLabel className="cursor-pointer hover:bg-sidebar-accent/50 rounded-md flex items-center justify-between pr-2">
-                <span>Urban Ministries</span>
-                {openSections.urbanMinistries ? (
-                  <ChevronDown className="h-4 w-4 text-sidebar-foreground/60" />
-                ) : (
-                  <ChevronRight className="h-4 w-4 text-sidebar-foreground/60" />
-                )}
-              </SidebarGroupLabel>
-            </CollapsibleTrigger>
-            <CollapsibleContent>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {urbanMinistriesItems.map((item) => (
-                    <SidebarMenuItem key={item.href}>
-                      <SidebarMenuButton
-                        asChild
-                        isActive={pathname === item.href || pathname.startsWith(item.href)}
-                        tooltip={item.title}
-                      >
-                        <Link href={item.href}>
-                          <item.icon className="h-4 w-4" />
-                          <span>{item.title}</span>
-                          {item.badge && (
-                            <SidebarMenuBadge className="bg-green-600 text-white">
-                              {item.badge}
-                            </SidebarMenuBadge>
-                          )}
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </CollapsibleContent>
-          </SidebarGroup>
-        </Collapsible>
-
-        {/* Initiatives */}
-        <Collapsible open={openSections.initiatives} onOpenChange={() => toggleSection("initiatives")}>
-          <SidebarGroup>
-            <CollapsibleTrigger asChild>
-              <SidebarGroupLabel className="cursor-pointer hover:bg-sidebar-accent/50 rounded-md flex items-center justify-between pr-2">
-                <span>Initiatives</span>
-                {openSections.initiatives ? (
-                  <ChevronDown className="h-4 w-4 text-sidebar-foreground/60" />
-                ) : (
-                  <ChevronRight className="h-4 w-4 text-sidebar-foreground/60" />
-                )}
-              </SidebarGroupLabel>
-            </CollapsibleTrigger>
-            <CollapsibleContent>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {filterNavItems(initiativeItems).map((item) => {
-                    const hidden = isItemHidden(item.href);
-                    return (
-                      <SidebarMenuItem key={item.href} className={cn(hidden && isAdmin && !previewRole && "opacity-50")}>
-                        <SidebarMenuButton
-                          asChild
-                          isActive={pathname === item.href || pathname.startsWith(item.href + "/")}
-                          tooltip={item.title}
-                        >
-                          <Link href={item.href}>
-                            <item.icon className="h-4 w-4" />
-                            <span>{item.title}</span>
-                            {hidden && isAdmin && !previewRole && (
-                              <EyeOff className="h-3 w-3 ml-auto text-muted-foreground" />
-                            )}
-                          </Link>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    );
-                  })}
+                  {renderNavItems(otherModulesItems, true)}
                 </SidebarMenu>
               </SidebarGroupContent>
             </CollapsibleContent>

@@ -101,20 +101,6 @@ const defaultSlides: HeroSlide[] = [
     image: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=1920&q=80",
     imageAlt: "Supply chain logistics with shipping containers and warehouse operations"
   },
-  {
-    id: "6",
-    badge: "Zenthium — Data Center Partnership",
-    headline: "Submit Your Location.",
-    highlightedText: "Power the Future",
-    subheadline: "Have land or a building suitable for data center development? We evaluate properties for hyperscale data center opportunities with leading technology partners.",
-    benefits: ["Land Evaluation", "Power Assessment", "Fast Track to Market"],
-    primaryCta: { text: "Submit Your Location", href: "/zenthium/submit" },
-    secondaryCta: { text: "Learn More", href: "/zenthium" },
-    isPublished: true,
-    order: 6,
-    image: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=1920&q=80",
-    imageAlt: "Modern data center server room with rows of server racks and blue lighting"
-  },
 ];
 
 interface HeroCarouselProps {
