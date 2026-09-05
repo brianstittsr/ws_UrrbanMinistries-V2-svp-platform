@@ -21,7 +21,7 @@ export function SectionTransition({
   onNext,
   autoAdvance = true,
 }: SectionTransitionProps) {
-  const [countdown, setCountdown] = useState(3);
+  const [countdown, setCountdown] = useState(8);
 
   useEffect(() => {
     if (!autoAdvance) return;
@@ -78,12 +78,20 @@ export function SectionTransition({
               </p>
           </div>
 
-          {/* Countdown or Manual Continue */}
+          {/* Countdown with tap-to-continue */}
           {autoAdvance ? (
-            <div className="mb-4">
+            <div className="space-y-4">
               <p className="text-sm text-gray-600">
                 {language === "english" ? "Continuing in" : "Continuando en"} {countdown}...
               </p>
+              <Button
+                size="lg"
+                onClick={onNext}
+                className="w-full bg-blue-600 hover:bg-blue-700"
+              >
+                {language === "english" ? "Continue" : "Continuar"}
+                <ArrowRight className="h-5 w-5 ml-2" />
+              </Button>
             </div>
           ) : (
             <Button

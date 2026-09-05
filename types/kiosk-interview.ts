@@ -11,7 +11,8 @@ export type InputType =
   | "multi_select"
   | "yes_no"
   | "address"
-  | "checkbox";
+  | "checkbox"
+  | "info";
 
 export interface QuestionOption {
   value: string;
@@ -38,7 +39,11 @@ export interface Question {
   fieldPath: string; // dot-notation path into application data
   conditional?: {
     field: string;
-    value: string | string[];
+    value?: string | string[];
+    /** Numeric comparison: show only when the referenced answer >= min */
+    min?: number;
+    /** Numeric comparison: show only when the referenced answer <= max */
+    max?: number;
   };
   validation?: {
     pattern?: RegExp;
@@ -61,10 +66,12 @@ export interface Section {
 export interface InterviewState {
   currentSectionIndex: number;
   currentQuestionIndex: number;
+  /** Stable id of the current question — survives conditional re-filtering */
+  currentQuestionId?: string;
   language: Language;
   answers: Record<string, any>;
   completedSections: string[];
-  status: "welcome" | "interview" | "section_transition" | "attestation" | "signature" | "completed";
+  status: "welcome" | "interview" | "section_transition" | "attestation" | "signature" | "documents" | "completed";
 }
 
 export interface SectionTransitionProps {

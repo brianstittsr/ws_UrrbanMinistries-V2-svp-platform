@@ -21,6 +21,13 @@ const ALPHA_ROWS: string[][] = [
   ["z", "x", "c", "v", "b", "n", "m", "-", "'"],
 ];
 
+// Spanish characters for bilingual names and answers (e.g. Muñoz, José)
+const ACCENT_KEYS: string[] = [
+  "á", "é", "í", "ó", "ú", "ñ", "ü",
+  "Á", "É", "Í", "Ó", "Ú", "Ñ", "Ü",
+  "¿", "¡",
+];
+
 const NUMERIC_ROWS: string[][] = [
   ["1", "2", "3"],
   ["4", "5", "6"],
@@ -35,6 +42,7 @@ export function OnScreenKeyboard({
   onClear,
 }: OnScreenKeyboardProps) {
   const [shift, setShift] = useState(false);
+  const [showAccents, setShowAccents] = useState(false);
 
   const press = (k: string) => {
     if (!k) return;
@@ -100,6 +108,21 @@ export function OnScreenKeyboard({
   // ---------- Alphanumeric keyboard ----------
   return (
     <div className="w-full max-w-4xl mx-auto select-none">
+      {showAccents && (
+        <div className="flex justify-center gap-1 mb-1 flex-wrap">
+          {ACCENT_KEYS.map((k) => (
+            <Button
+              key={k}
+              type="button"
+              variant="outline"
+              onClick={() => onKeyPress(k)}
+              className="h-10 w-10 sm:h-12 sm:w-12 text-base sm:text-lg font-semibold p-0"
+            >
+              {k}
+            </Button>
+          ))}
+        </div>
+      )}
       {ALPHA_ROWS.map((row, ri) => (
         <div key={ri} className="flex justify-center gap-1 mb-1">
           {row.map((k) => (
@@ -116,6 +139,15 @@ export function OnScreenKeyboard({
         </div>
       ))}
       <div className="flex justify-center gap-1">
+        <Button
+          type="button"
+          variant={showAccents ? "default" : "outline"}
+          onClick={() => setShowAccents((s) => !s)}
+          className="h-10 sm:h-12 px-3 text-sm font-semibold"
+          title="Español"
+        >
+          áé
+        </Button>
         <Button
           type="button"
           variant={shift ? "default" : "outline"}

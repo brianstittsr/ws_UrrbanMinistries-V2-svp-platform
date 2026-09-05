@@ -5,12 +5,12 @@ import { Separator } from "@/components/ui/separator";
 
 const footerLinks = {
   services: [
-    { title: "V+ EDGE™", href: "/v-edge" },
-    { title: "TwinEDGE™", href: "/twinedge" },
-    { title: "IntellEDGE™", href: "/intelledge" },
-    { title: "ISO & QMS", href: "/v-edge/quality" },
-    { title: "Reshoring", href: "/v-edge/reshore" },
-    { title: "Supplier Readiness", href: "/services/supplier-readiness" },
+    { title: "Kiosk Intake", href: "/kiosk-intake" },
+    { title: "Referral Tracking", href: "/referral-tracking" },
+    { title: "Client Communications", href: "/communications" },
+    { title: "Open Door Clinic", href: "/open-door-clinic" },
+    { title: "Food Assistance", href: "/food-assistance" },
+    { title: "Get Help", href: "/contact" },
   ],
   company: [
     { title: "About Us", href: "/about" },
@@ -45,20 +45,20 @@ export function Footer() {
           <div className="col-span-2 md:col-span-4 lg:col-span-1 space-y-4">
             <Link href="/" className="flex items-center gap-2">
               <Image
-                src="/VPlus_logo.webp"
-                alt="Strategic Value+ Logo"
+                src="/icons/icon-512x512.svg"
+                alt="Urban Ministries Logo"
                 width={40}
                 height={40}
                 className="h-10 w-auto"
               />
               <div className="flex flex-col">
-                <span className="text-lg font-bold leading-none">Strategic Value+</span>
-                <span className="text-xs text-gray-400">Transforming U.S. Manufacturing</span>
+                <span className="text-lg font-bold leading-none">Urban Ministries</span>
+                <span className="text-xs text-gray-400">Renewing Lives. Restoring Hope.</span>
               </div>
             </Link>
             <p className="text-sm text-gray-400 max-w-xs">
-              Helping small- and mid-sized U.S. manufacturers win OEM contracts through 
-              supplier qualification, ISO certification, and operational readiness.
+              Providing compassionate healthcare and food resources to Wake County's uninsured 
+              and underserved population through the Open Door Clinic and community programs.
             </p>
             <div className="flex gap-4">
               <Link href="https://linkedin.com" className="text-gray-400 hover:text-primary transition-colors">
@@ -121,18 +121,18 @@ export function Footer() {
             <ul className="space-y-3">
               <li className="flex items-start gap-2 text-sm text-gray-400">
                 <MapPin className="h-4 w-4 mt-0.5 shrink-0" />
-                <span>United States</span>
+                <span>Raleigh, North Carolina</span>
               </li>
               <li>
-                <Link href="mailto:info@strategicvalueplus.com" className="flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors">
+                <Link href="mailto:info@urbanmin.org" className="flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors">
                   <Mail className="h-4 w-4" />
-                  info@strategicvalueplus.com
+                  info@urbanmin.org
                 </Link>
               </li>
               <li>
-                <Link href="tel:+1-555-123-4567" className="flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors">
+                <Link href="tel:+1-919-828-2134" className="flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors">
                   <Phone className="h-4 w-4" />
-                  (555) 123-4567
+                  (919) 828-2134
                 </Link>
               </li>
             </ul>
@@ -144,7 +144,7 @@ export function Footer() {
         {/* Bottom Bar */}
         <div className="flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-sm text-gray-400">
-            © {new Date().getFullYear()} Strategic Value+ Solutions. All rights reserved.
+            © {new Date().getFullYear()} Urban Ministries of Wake County. All rights reserved.
           </p>
           <div className="flex gap-6">
             {footerLinks.legal.map((link) => (

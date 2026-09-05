@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, QrCode, CheckCircle, RefreshCw, Smartphone, Clock } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
 
 interface SignatureQRDisplayProps {
   patientId: string;
@@ -189,13 +190,7 @@ export function SignatureQRDisplay({
             {/* QR Code Display */}
             <div className="flex justify-center">
               <div className="bg-white p-4 rounded-lg border-2 border-gray-200 shadow-sm">
-                {qrUrl && (
-                  <iframe
-                    src={`https://api.qrserver.com/v1/create-qr-code/?size=256x256&data=${encodeURIComponent(qrUrl)}`}
-                    className="w-64 h-64 border-0"
-                    title="Signature QR Code"
-                  />
-                )}
+                {qrUrl && <QRCodeSVG value={qrUrl} size={256} />}
               </div>
             </div>
 

@@ -15,6 +15,7 @@ import {
   Pause,
   Mic,
   MicOff,
+  Languages,
 } from "lucide-react";
 import { Question, Language } from "@/types/kiosk-interview";
 import { cn } from "@/lib/utils";
@@ -30,9 +31,9 @@ interface QuestionScreenProps {
   onNext: () => void;
   onBack: () => void;
   onSkip?: () => void;
-  onHelp?: () => void;
   onAudio?: () => void;
   onPause?: () => void;
+  onLanguageChange?: (lang: Language) => void;
   isSaving?: boolean;
   lastSaved?: Date | null;
   applicationId?: string | null;
@@ -125,9 +126,9 @@ export function QuestionScreen({
   onNext,
   onBack,
   onSkip,
-  onHelp,
   onAudio,
   onPause,
+  onLanguageChange,
   isSaving,
   lastSaved,
   applicationId,
@@ -410,6 +411,16 @@ export function QuestionScreen({
           </Button>
         );
 
+      case "info":
+        return (
+          <div className="bg-blue-50 border-2 border-blue-200 rounded-lg p-8 text-center">
+            <span className="text-6xl block mb-4">{icon}</span>
+            <p className="text-xl text-blue-900 font-medium leading-relaxed">
+              {language === "english" ? question.labelEn : question.labelEs}
+            </p>
+          </div>
+        );
+
       default:
         return (
           <Input
@@ -421,7 +432,9 @@ export function QuestionScreen({
     }
   };
 
-  const showKeyboard = TEXT_INPUTS.has(question.inputType) || question.inputType === "date";
+  const showKeyboard =
+    (TEXT_INPUTS.has(question.inputType) || question.inputType === "date") &&
+    question.inputType !== "info";
   const kbLayout =
     question.inputType === "phone"
       ? "phone"
@@ -429,9 +442,19 @@ export function QuestionScreen({
       ? "date"
       : question.inputType === "currency"
       ? "numeric"
-      : question.id === "demographics_address_zip" || question.id === "demographics_mailingAddress_zip"
+      : question.id === "demographics_address_zip" || question.id === "demographics_mailingAddress_zip" || question.id === "householdInfo_totalMembers"
       ? "numeric"
       : "alpha";
+
+  // Required questions must have a usable answer before Next is enabled
+  const nextDisabled =
+    question.required &&
+    question.inputType !== "info" &&
+    (question.inputType === "multi_select"
+      ? !Array.isArray(localValue) || localValue.length === 0
+      : question.inputType === "date"
+      ? normalizeDate(localValue) === null
+      : !localValue);
 
   return (
     <div className="min-h-[calc(100vh-3rem)] w-full flex flex-col bg-gradient-to-br from-slate-50 to-slate-100">
@@ -469,21 +492,29 @@ export function QuestionScreen({
             )}
           </div>
           <div className="flex gap-1 shrink-0">
+            {onLanguageChange && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => onLanguageChange(language === "english" ? "spanish" : "english")}
+                title="English / Español"
+              >
+                <Languages className="h-5 w-5" />
+              </Button>
+            )}
             {onAudio && (
               <Button variant="ghost" size="icon" onClick={onAudio} title="Read aloud">
                 <Volume2 className="h-5 w-5" />
               </Button>
             )}
-            {onHelp && (
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setShowHelp(!showHelp)}
-                title="Help"
-              >
-                <HelpCircle className="h-5 w-5" />
-              </Button>
-            )}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setShowHelp(!showHelp)}
+              title="Help"
+            >
+              <HelpCircle className="h-5 w-5" />
+            </Button>
           </div>
         </div>
 
@@ -668,7 +699,7 @@ export function QuestionScreen({
             variant="outline"
             size="lg"
             onClick={handleNext}
-            disabled={question.required && !localValue}
+            disabled={nextDisabled}
             className="flex-1 h-14 text-base font-semibold border-2 border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white"
           >
             {language === "english" ? "Next" : "Siguiente"}

@@ -114,6 +114,22 @@ export async function PATCH(
     // Add the new uploaded document
     const uploadedDocuments = linkData.uploadedDocuments || [];
 
+    // markComplete-only call (no new file): just finalize the status
+    if (body.markComplete === true && !body.fileUrl) {
+      await updateDoc(doc(db, COLLECTIONS.KIOSK_DOCUMENT_UPLOAD_LINKS, linkDoc.id), {
+        status: "completed",
+        updatedAt: Timestamp.now(),
+      });
+      return NextResponse.json({
+        data: {
+          success: true,
+          uploadedCount: uploadedDocuments.length,
+          totalRequested: (linkData.requestedDocuments || []).length,
+          status: "completed",
+        }
+      });
+    }
+
     if (uploadedDocuments.length >= linkData.maxUploads) {
       return NextResponse.json(
         { error: "Maximum upload limit reached" },
@@ -140,8 +156,14 @@ export async function PATCH(
 
     uploadedDocuments.push(newDoc);
 
-    // Check if all requested documents are uploaded
-    const allUploaded = uploadedDocuments.length >= linkData.requestedDocuments.length;
+    // A document area counts as covered once at least one photo exists for
+    // it; multiple photos per area are allowed. The patient (or an explicit
+    // markComplete flag) decides when everything has been submitted.
+    const requested: string[] = linkData.requestedDocuments || [];
+    const coveredTypes = new Set(uploadedDocuments.map((d: any) => d.documentType));
+    const allUploaded =
+      body.markComplete === true ||
+      (requested.length > 0 && requested.every((docType) => coveredTypes.has(docType)));
 
     await updateDoc(doc(db, COLLECTIONS.KIOSK_DOCUMENT_UPLOAD_LINKS, linkDoc.id), {
       uploadedDocuments,

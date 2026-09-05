@@ -4,31 +4,66 @@ import { collection, addDoc, getDocs, query, where, Timestamp } from "firebase/f
 import { COLLECTIONS, kioskSpaApplicationsCollection } from "@/lib/schema";
 
 /**
- * Converts flat field paths (e.g., "demographics.residentialAddress.street") 
- * to nested objects for Firestore storage
+ * Converts flat field paths (e.g., "demographics.residentialAddress.street")
+ * to nested objects for Firestore storage. Supports array notation for
+ * household members, e.g. "householdInfo.members[0].name".
  */
 function convertFieldPathsToNestedObject(flatAnswers: Record<string, any>): Record<string, any> {
   const nested: Record<string, any> = {};
-  
+
   for (const [fieldPath, value] of Object.entries(flatAnswers)) {
-    const keys = fieldPath.split('.');
+    const keys = fieldPath.split(".");
     let current = nested;
-    
+
     // Navigate to the parent of the final key
     for (let i = 0; i < keys.length - 1; i++) {
       const key = keys[i];
-      if (!current[key]) {
-        current[key] = {};
-      }
-      current = current[key];
+      current = resolveContainer(current, key);
     }
-    
+
     // Set the final value
     const finalKey = keys[keys.length - 1];
-    current[finalKey] = value;
+    const { container, key } = resolveLeaf(current, finalKey);
+    container[key] = value;
   }
-  
+
   return nested;
+}
+
+/**
+ * Returns the container (object or array) for the given key, creating
+ * intermediate objects/arrays as needed. Keys like "members[0]" create
+ * an array under "members" and index into it.
+ */
+function resolveContainer(current: any, key: string): any {
+  const match = key.match(/^(.+)\[(\d+)\]$/);
+  if (match) {
+    const [, name, indexStr] = match;
+    const index = Number(indexStr);
+    if (!Array.isArray(current[name])) current[name] = [];
+    if (!current[name][index]) current[name][index] = {};
+    return current[name][index];
+  }
+  if (!current[key]) {
+    current[key] = {};
+  }
+  return current[key];
+}
+
+/**
+ * Resolves a leaf key that may carry array notation ("members[2]"),
+ * returning the container to assign into and the plain key to use.
+ */
+function resolveLeaf(current: any, key: string): { container: any; key: string } {
+  const match = key.match(/^(.+)\[(\d+)\]$/);
+  if (match) {
+    const [, name, indexStr] = match;
+    const index = Number(indexStr);
+    if (!Array.isArray(current[name])) current[name] = [];
+    if (!current[name][index]) current[name][index] = {};
+    return { container: current[name], key: String(index) };
+  }
+  return { container: current, key };
 }
 
 // GET /api/kiosk/spa-application - List SPA applications, optionally filtered

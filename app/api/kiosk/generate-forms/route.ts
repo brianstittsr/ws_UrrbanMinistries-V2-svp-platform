@@ -89,8 +89,8 @@ export async function POST(request: NextRequest) {
           templateName: r.template.name,
           templateId: r.template.id,
           success: r.pdfData !== null,
-          // In production, include base64 PDF data or download URL
-          pdfData: r.pdfData ? "PDF generated successfully" : null,
+          // Base64-encoded PDF bytes for download
+          pdfData: r.pdfData ? r.pdfData.toString("base64") : null,
         })),
       }
     });

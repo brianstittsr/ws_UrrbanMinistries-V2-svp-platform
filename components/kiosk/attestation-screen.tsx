@@ -41,20 +41,24 @@ export function AttestationScreen({ paragraph, language, onAcknowledge, onAudio 
           </div>
         </CardHeader>
         <CardContent className="space-y-6">
-          {/* Spanish Text */}
+          {/* Primary text — the patient's selected language */}
           <div className="bg-blue-50 border-2 border-blue-200 rounded-lg p-6">
             <p className="text-sm text-blue-600 font-medium mb-3">
-              {language === "english" ? "Spanish / Español:" : "Español:"}
+              {language === "english" ? "English:" : "Español:"}
             </p>
-            <p className="text-lg text-gray-900 leading-relaxed">{paragraph.spanish}</p>
+            <p className="text-lg text-gray-900 leading-relaxed">
+              {language === "english" ? paragraph.english : paragraph.spanish}
+            </p>
           </div>
 
-          {/* English Translation */}
+          {/* Other language */}
           <div className="bg-gray-50 border-2 border-gray-200 rounded-lg p-6">
             <p className="text-sm text-gray-600 font-medium mb-3">
-              {language === "english" ? "English Translation:" : "Traducción al Inglés:"}
+              {language === "english" ? "Spanish / Español:" : "English Translation:"}
             </p>
-            <p className="text-base text-gray-700 leading-relaxed">{paragraph.english}</p>
+            <p className="text-base text-gray-700 leading-relaxed">
+              {language === "english" ? paragraph.spanish : paragraph.english}
+            </p>
           </div>
 
           {/* Acknowledge Button */}

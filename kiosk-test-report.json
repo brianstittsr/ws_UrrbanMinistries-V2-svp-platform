@@ -1,0 +1,89 @@
+{
+  "summary": {
+    "total": 13,
+    "passed": 8,
+    "failed": 5,
+    "totalTime": 26568,
+    "successRate": 62
+  },
+  "details": [
+    {
+      "test": "Build System",
+      "status": "PASS",
+      "message": "Test completed successfully",
+      "duration": 26523
+    },
+    {
+      "test": "TypeScript Types",
+      "status": "PASS",
+      "message": "Test completed successfully",
+      "duration": 0
+    },
+    {
+      "test": "Question Data",
+      "status": "FAIL",
+      "message": "Question data validation failed: Section incomeInfo not found in questions",
+      "duration": 1
+    },
+    {
+      "test": "Form Templates",
+      "status": "PASS",
+      "message": "Test completed successfully",
+      "duration": 0
+    },
+    {
+      "test": "Component Structure",
+      "status": "FAIL",
+      "message": "Component validation failed: Component qr-code-display.tsx not found",
+      "duration": 1
+    },
+    {
+      "test": "API Route Structure",
+      "status": "PASS",
+      "message": "Test completed successfully",
+      "duration": 1
+    },
+    {
+      "test": "Admin Pages",
+      "status": "PASS",
+      "message": "Test completed successfully",
+      "duration": 1
+    },
+    {
+      "test": "Firebase Collections",
+      "status": "FAIL",
+      "message": "Schema validation failed for kioskReviews: Collection kioskReviews not found in schema",
+      "duration": 1
+    },
+    {
+      "test": "Data Validation",
+      "status": "PASS",
+      "message": "Test completed successfully",
+      "duration": 1
+    },
+    {
+      "test": "Mobile Document Upload",
+      "status": "FAIL",
+      "message": "Mobile upload validation failed: Required feature real-time sync not found in mobile upload page",
+      "duration": 0
+    },
+    {
+      "test": "AI Processing",
+      "status": "PASS",
+      "message": "Test completed successfully",
+      "duration": 0
+    },
+    {
+      "test": "Eligibility Logic",
+      "status": "PASS",
+      "message": "Test completed successfully",
+      "duration": 0
+    },
+    {
+      "test": "API Endpoints",
+      "status": "FAIL",
+      "message": "fetch failed",
+      "duration": 36
+    }
+  ]
+}

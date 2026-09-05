@@ -76,6 +76,7 @@ export async function POST(request: NextRequest) {
       reviewId: body.reviewId || null,
       reminderId: body.reminderId || null,
       patientName: body.patientName,
+      patientPhone: body.patientPhone || null,
       language: body.language || "english",
       requestedDocuments: body.requestedDocuments || [],
       documents: [], // Changed from uploadedDocuments to documents for consistency

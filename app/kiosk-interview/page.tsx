@@ -1,18 +1,29 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { WelcomeScreen } from "@/components/kiosk/welcome-screen";
 import { QuestionScreen } from "@/components/kiosk/question-screen";
 import { SectionTransition } from "@/components/kiosk/section-transition";
 import { AttestationScreen } from "@/components/kiosk/attestation-screen";
 import { SignaturePad } from "@/components/kiosk/signature-pad";
+import { DocumentUploadScreen } from "@/components/kiosk/document-upload-screen";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, Home, Loader2, Save, RefreshCw } from "lucide-react";
-import { Language, InterviewState, Question } from "@/types/kiosk-interview";
-import { sections, getAllQuestions } from "@/lib/kiosk-interview-questions";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { CheckCircle, Home, Loader2, LogOut } from "lucide-react";
+import { Language } from "@/types/kiosk-interview";
+import {
+  sections,
+  getVisibleQuestions,
+} from "@/lib/kiosk-interview-questions";
 import { attestationParagraphs } from "@/lib/kiosk-attestation-content";
-import { KioskSpaApplicationDoc } from "@/lib/schema";
 import { useKioskPersistence } from "@/hooks/use-kiosk-persistence";
 import { QaDebugPanel } from "@/components/kiosk/qa-debug-panel";
 
@@ -30,17 +41,53 @@ export default function KioskInterviewPage() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [pauseDialogOpen, setPauseDialogOpen] = useState(false);
 
-  const allQuestions = getAllQuestions();
+  // QA debug panel is dev/QA only — hidden on the production kiosk unless
+  // enabled via NEXT_PUBLIC_KIOSK_QA_PANEL=1 or the ?qa URL parameter.
+  const [qaPanelEnabled] = useState(() => {
+    if (process.env.NEXT_PUBLIC_KIOSK_QA_PANEL === "1") return true;
+    if (typeof window === "undefined") return false;
+    return new URLSearchParams(window.location.search).has("qa");
+  });
+
   const currentSection = sections[state.currentSectionIndex];
-  const currentQuestion = currentSection?.questions[state.currentQuestionIndex];
-  const totalQuestions = allQuestions.length;
-  const totalSections = sections.length;
 
-  // Calculate progress
-  const globalQuestionIndex = sections
-    .slice(0, state.currentSectionIndex)
-    .reduce((sum, s) => sum + s.questions.length, 0) + state.currentQuestionIndex;
+  // Questions visible for the current section given the answers so far
+  const currentSectionQuestions = useMemo(
+    () => (currentSection ? getVisibleQuestions(currentSection, state.answers) : []),
+    [currentSection, state.answers]
+  );
+
+  // Locate the current question by stable id (falls back to index for
+  // sessions persisted before currentQuestionId existed)
+  const currentQuestion = useMemo(() => {
+    if (!currentSectionQuestions.length) return undefined;
+    const byId = state.currentQuestionId
+      ? currentSectionQuestions.find((q) => q.id === state.currentQuestionId)
+      : undefined;
+    if (byId) return byId;
+    return currentSectionQuestions[
+      Math.min(state.currentQuestionIndex, currentSectionQuestions.length - 1)
+    ];
+  }, [currentSectionQuestions, state.currentQuestionId, state.currentQuestionIndex]);
+
+  const currentPosInSection = currentQuestion
+    ? Math.max(
+        0,
+        currentSectionQuestions.findIndex((q) => q.id === currentQuestion.id)
+      )
+    : 0;
+
+  // Progress is computed from the visible (conditional-filtered) questions
+  const visibleCounts = useMemo(
+    () => sections.map((s) => getVisibleQuestions(s, state.answers).length),
+    [state.answers]
+  );
+  const totalQuestions = visibleCounts.reduce((sum, count) => sum + count, 0);
+  const globalQuestionIndex =
+    visibleCounts.slice(0, state.currentSectionIndex).reduce((sum, c) => sum + c, 0) +
+    currentPosInSection;
 
   const handleLanguageChange = (lang: Language) => {
     setState((prev) => ({ ...prev, language: lang }));
@@ -50,7 +97,22 @@ export default function KioskInterviewPage() {
     if (!applicationId) {
       await createNewApplication();
     }
-    setState((prev) => ({ ...prev, status: "interview" }));
+    setState((prev) => ({
+      ...prev,
+      status: "interview",
+      currentSectionIndex: 0,
+      currentQuestionIndex: 0,
+      currentQuestionId: undefined,
+    }));
+  };
+
+  const handleResume = async (appId: string): Promise<boolean> => {
+    const restored = await loadProgress(appId);
+    if (!restored) return false;
+    setState((prev) =>
+      prev.status === "welcome" ? { ...prev, status: "interview" } : prev
+    );
+    return true;
   };
 
   const handleAnswer = (value: any) => {
@@ -70,44 +132,95 @@ export default function KioskInterviewPage() {
       const section = sections[prev.currentSectionIndex];
       if (!section) return prev;
 
-      // End of section?
-      if (prev.currentQuestionIndex >= section.questions.length - 1) {
-        const nextSectionIndex = prev.currentSectionIndex + 1;
-        if (nextSectionIndex >= sections.length) {
-          // All sections complete
-          return {
-            ...prev,
-            completedSections: [...prev.completedSections, section.id],
-            status: "attestation",
-          };
-        }
+      const list = getVisibleQuestions(section, prev.answers);
+      if (!list.length) return prev;
+
+      const idx = prev.currentQuestionId
+        ? list.findIndex((q) => q.id === prev.currentQuestionId)
+        : Math.min(prev.currentQuestionIndex, list.length - 1);
+      const safeIdx = idx >= 0 ? idx : 0;
+
+      // More visible questions in this section
+      if (safeIdx < list.length - 1) {
+        const nextQ = list[safeIdx + 1];
+        return {
+          ...prev,
+          currentQuestionIndex: safeIdx + 1,
+          currentQuestionId: nextQ.id,
+        };
+      }
+
+      // End of section — advance to the next section that has visible
+      // questions (skips e.g. the spouse section for single applicants)
+      let nextSectionIdx = prev.currentSectionIndex + 1;
+      while (
+        nextSectionIdx < sections.length &&
+        getVisibleQuestions(sections[nextSectionIdx], prev.answers).length === 0
+      ) {
+        nextSectionIdx++;
+      }
+
+      if (nextSectionIdx >= sections.length) {
+        // All sections complete
         return {
           ...prev,
           completedSections: [...prev.completedSections, section.id],
-          currentSectionIndex: nextSectionIndex,
-          currentQuestionIndex: 0,
-          status: "section_transition",
+          status: "attestation",
         };
       }
-      return { ...prev, currentQuestionIndex: prev.currentQuestionIndex + 1 };
+
+      const nextList = getVisibleQuestions(sections[nextSectionIdx], prev.answers);
+      return {
+        ...prev,
+        completedSections: [...prev.completedSections, section.id],
+        currentSectionIndex: nextSectionIdx,
+        currentQuestionIndex: 0,
+        currentQuestionId: nextList[0]?.id,
+        status: "section_transition",
+      };
     });
   };
 
   const handleBack = () => {
     setState((prev) => {
-      if (prev.currentQuestionIndex > 0) {
-        return { ...prev, currentQuestionIndex: prev.currentQuestionIndex - 1 };
-      }
-      if (prev.currentSectionIndex > 0) {
-        const prevSection = sections[prev.currentSectionIndex - 1];
+      const section = sections[prev.currentSectionIndex];
+      if (!section) return prev;
+
+      const list = getVisibleQuestions(section, prev.answers);
+      const idx = prev.currentQuestionId
+        ? list.findIndex((q) => q.id === prev.currentQuestionId)
+        : Math.min(prev.currentQuestionIndex, list.length - 1);
+      const safeIdx = idx >= 0 ? idx : 0;
+
+      if (safeIdx > 0) {
+        const prevQ = list[safeIdx - 1];
         return {
           ...prev,
-          currentSectionIndex: prev.currentSectionIndex - 1,
-          currentQuestionIndex: prevSection.questions.length - 1,
-          completedSections: prev.completedSections.filter((id) => id !== prevSection.id),
+          currentQuestionIndex: safeIdx - 1,
+          currentQuestionId: prevQ.id,
         };
       }
-      return prev;
+
+      // Start of section — go back to the previous section that has
+      // visible questions
+      let prevSectionIdx = prev.currentSectionIndex - 1;
+      while (
+        prevSectionIdx >= 0 &&
+        getVisibleQuestions(sections[prevSectionIdx], prev.answers).length === 0
+      ) {
+        prevSectionIdx--;
+      }
+      if (prevSectionIdx < 0) return prev;
+
+      const prevSection = sections[prevSectionIdx];
+      const prevList = getVisibleQuestions(prevSection, prev.answers);
+      return {
+        ...prev,
+        currentSectionIndex: prevSectionIdx,
+        currentQuestionIndex: prevList.length - 1,
+        currentQuestionId: prevList[prevList.length - 1]?.id,
+        completedSections: prev.completedSections.filter((id) => id !== prevSection.id),
+      };
     });
   };
 
@@ -135,6 +248,13 @@ export default function KioskInterviewPage() {
   const handleSignatureComplete = async (signatureDataUrl: string) => {
     setLoading(true);
     try {
+      // Build the attestation record from the acknowledged paragraphs
+      const attestations = attestationParagraphs.map((p, i) => ({
+        paragraphId: p.id,
+        acknowledged: state.completedSections.includes(`attestation_${i}`),
+        acknowledgedAt: new Date().toISOString(),
+      }));
+
       // Save application to API
       const response = await fetch("/api/kiosk/spa-application", {
         method: "POST",
@@ -144,6 +264,7 @@ export default function KioskInterviewPage() {
           signatureDataUrl,
           language: state.language,
           completedSections: state.completedSections,
+          attestations,
         }),
       });
 
@@ -151,7 +272,7 @@ export default function KioskInterviewPage() {
       if (response.ok) {
         setState({
           ...state,
-          status: "completed",
+          status: "documents",
         });
       } else {
         setError(data.error || "Failed to save application");
@@ -173,34 +294,35 @@ export default function KioskInterviewPage() {
     }
   };
 
-  const handleHelp = () => {
-    // Show help overlay - for now just alert
-    const helpText = state.language === "english"
-      ? currentQuestion?.helpExplanationEn || "Please answer this question to the best of your ability."
-      : currentQuestion?.helpExplanationEs || "Por favor responda esta pregunta lo mejor que pueda.";
-    alert(helpText);
+  const handleAttestationAudio = () => {
+    if ("speechSynthesis" in window && currentAttestation) {
+      const text =
+        state.language === "english" ? currentAttestation.english : currentAttestation.spanish;
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = state.language === "english" ? "en-US" : "es-US";
+      speechSynthesis.speak(utterance);
+    }
   };
 
-  const handlePause = async () => {
-    if (!applicationId) return;
-    
-    // Save current progress
+  const handlePauseRequest = () => {
+    setPauseDialogOpen(true);
+  };
+
+  const handlePauseExit = async () => {
     await saveProgress();
-    
-    // Show pause confirmation
-    const pauseMessage = state.language === "english"
-      ? `Your application has been saved. You can return later using Application ID: ${applicationId.slice(-8)}. Would you like to exit now?`
-      : `Su solicitud ha sido guardada. Puede regresar más tarde usando el ID de Solicitud: ${applicationId.slice(-8)}. ¿Desea salir ahora?`;
-    
-    if (confirm(pauseMessage)) {
-      // Redirect to home page
-      window.location.href = "/";
-    }
+    // Return to the kiosk welcome screen (fresh session)
+    window.location.href = "/kiosk-interview";
   };
 
   // Get current attestation paragraph
   const currentAttestationIndex = state.completedSections.filter((s) => s.startsWith("attestation_")).length;
   const currentAttestation = attestationParagraphs[currentAttestationIndex];
+
+  // Sections with visible questions after the current one (for the
+  // transition screen's "remaining" count)
+  const remainingSections = visibleCounts
+    .slice(state.currentSectionIndex + 1)
+    .filter((count) => count > 0).length;
 
   return (
     <div className="min-h-screen pb-12">
@@ -210,6 +332,7 @@ export default function KioskInterviewPage() {
           language={state.language}
           onLanguageChange={handleLanguageChange}
           onBegin={handleBegin}
+          onResume={handleResume}
         />
       )}
 
@@ -224,17 +347,17 @@ export default function KioskInterviewPage() {
           onNext={handleNext}
           onBack={handleBack}
           onSkip={currentQuestion.required ? undefined : handleSkip}
-          onHelp={handleHelp}
           onAudio={handleAudio}
-          onPause={handlePause}
+          onPause={handlePauseRequest}
+          onLanguageChange={handleLanguageChange}
           isSaving={isSaving}
           lastSaved={lastSaved}
           applicationId={applicationId}
           progress={{
             current: globalQuestionIndex + 1,
             total: totalQuestions,
-            sectionProgress: state.currentQuestionIndex + 1,
-            sectionTotal: currentSection.questions.length,
+            sectionProgress: currentPosInSection + 1,
+            sectionTotal: currentSectionQuestions.length,
           }}
         />
       )}
@@ -243,7 +366,7 @@ export default function KioskInterviewPage() {
       {state.status === "section_transition" && currentSection && (
         <SectionTransition
           sectionName={state.language === "english" ? currentSection.titleEn : currentSection.titleEs}
-          remainingSections={totalSections - state.currentSectionIndex - 1}
+          remainingSections={remainingSections}
           language={state.language}
           onNext={handleSectionTransitionComplete}
           autoAdvance={true}
@@ -256,7 +379,7 @@ export default function KioskInterviewPage() {
           paragraph={currentAttestation}
           language={state.language}
           onAcknowledge={handleAttestationComplete}
-          onAudio={handleAudio}
+          onAudio={handleAttestationAudio}
         />
       )}
 
@@ -269,6 +392,19 @@ export default function KioskInterviewPage() {
           patientName={`${state.answers["demographics.firstName"] || ""} ${state.answers["demographics.lastName"] || ""}`}
           topazEnabled={true}
           qrEnabled={true}
+        />
+      )}
+
+      {/* Document Upload Screen (phone camera) */}
+      {state.status === "documents" && (
+        <DocumentUploadScreen
+          language={state.language}
+          patientId={applicationId}
+          patientName={`${state.answers["demographics.firstName"] || ""} ${state.answers["demographics.lastName"] || ""}`.trim()}
+          answers={state.answers}
+          onComplete={() =>
+            setState((prev) => ({ ...prev, status: "completed" }))
+          }
         />
       )}
 
@@ -299,7 +435,7 @@ export default function KioskInterviewPage() {
               )}
               <Button
                 size="lg"
-                onClick={() => (window.location.href = "/")}
+                onClick={() => (window.location.href = "/kiosk-interview")}
                 className="bg-blue-600 hover:bg-blue-700"
               >
                 <Home className="h-5 w-5 mr-2" />
@@ -309,6 +445,50 @@ export default function KioskInterviewPage() {
           </Card>
         </div>
       )}
+
+      {/* Pause Confirmation Dialog */}
+      <Dialog open={pauseDialogOpen} onOpenChange={setPauseDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {state.language === "english" ? "Pause Interview?" : "¿Pausar la Entrevista?"}
+            </DialogTitle>
+            <DialogDescription>
+              {state.language === "english"
+                ? "Your progress has been saved automatically. You can return later using your Application ID."
+                : "Su progreso se ha guardado automáticamente. Puede regresar más tarde usando su ID de Solicitud."}
+            </DialogDescription>
+          </DialogHeader>
+          {applicationId && (
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-center">
+              <p className="text-xs text-blue-600 mb-1">
+                {state.language === "english" ? "Application ID" : "ID de Solicitud"}
+              </p>
+              <p className="text-lg font-mono font-bold text-blue-900 break-all">
+                {applicationId}
+              </p>
+            </div>
+          )}
+          <DialogFooter className="gap-2">
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={() => setPauseDialogOpen(false)}
+            >
+              {state.language === "english" ? "Keep Working" : "Continuar Trabajando"}
+            </Button>
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={handlePauseExit}
+              className="text-orange-700 border-orange-300 hover:bg-orange-50"
+            >
+              <LogOut className="h-5 w-5 mr-2" />
+              {state.language === "english" ? "Save & Exit" : "Guardar y Salir"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Loading Overlay */}
       {loading && (
@@ -343,11 +523,13 @@ export default function KioskInterviewPage() {
         </div>
       )}
 
-      {/* QA Debug Panel — shows live answers as the user responds */}
-      <QaDebugPanel
-        answers={state.answers}
-        currentField={currentQuestion?.fieldPath}
-      />
+      {/* QA Debug Panel — dev/QA only, gated behind env flag or ?qa param */}
+      {qaPanelEnabled && (
+        <QaDebugPanel
+          answers={state.answers}
+          currentField={currentQuestion?.fieldPath}
+        />
+      )}
     </div>
   );
 }

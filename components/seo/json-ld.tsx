@@ -5,18 +5,18 @@ export function OrganizationJsonLd() {
   const organizationSchema = {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "Strategic Value+ Solutions",
-    alternateName: "Strategic Value Plus",
-    url: "https://strategicvalueplus.com",
-    logo: "https://strategicvalueplus.com/logo.png",
+    name: "Urban Ministries of Wake County",
+    alternateName: "Urban Ministries",
+    url: "https://urbanmin.org",
+    logo: "https://urbanmin.org/logo.png",
     description:
-      "We help small- and mid-sized U.S. manufacturers win OEM contracts through supplier qualification, ISO certification, and operational readiness.",
-    foundingDate: "2020",
+      "Urban Ministries provides compassionate healthcare and food resources to Wake County's uninsured and underserved population through the Open Door Clinic and community programs.",
+    foundingDate: "1981",
     founders: [
       {
         "@type": "Person",
-        name: "Nel Varenas",
-        jobTitle: "CEO",
+        name: "Urban Ministries Founders",
+        jobTitle: "Founders",
       },
     ],
     address: {
@@ -32,28 +32,28 @@ export function OrganizationJsonLd() {
       },
       {
         "@type": "ContactPoint",
-        email: "info@strategicvalueplus.com",
+        email: "info@urbanmin.org",
         contactType: "customer service",
       },
     ],
     sameAs: [
-      "https://www.linkedin.com/company/strategicvalueplus",
-      "https://twitter.com/strategicvalueplus",
-      "https://www.youtube.com/@strategicvalueplus",
+      "https://www.facebook.com/UrbanMinistriesNC",
+      "https://twitter.com/UrbanMinistriesNC",
+      "https://www.linkedin.com/company/urban-ministries-of-wake-county",
     ],
     areaServed: {
       "@type": "Country",
       name: "United States",
     },
     knowsAbout: [
-      "Manufacturing Consulting",
-      "ISO Certification",
-      "IATF 16949",
-      "Lean Manufacturing",
-      "Industry 4.0",
-      "Digital Transformation",
-      "Supply Chain Optimization",
-      "OEM Supplier Qualification",
+      "Healthcare Services",
+      "Free Clinic",
+      "Patient Intake",
+      "Referral Tracking",
+      "Community Health",
+      "Food Assistance",
+      "Uninsured Healthcare",
+      "Social Services",
     ],
   };
 
@@ -71,11 +71,11 @@ export function LocalBusinessJsonLd() {
   const localBusinessSchema = {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
-    name: "Strategic Value+ Solutions",
-    image: "https://strategicvalueplus.com/logo.png",
-    url: "https://strategicvalueplus.com",
-    telephone: "+1-555-123-4567",
-    email: "info@strategicvalueplus.com",
+    name: "Urban Ministries of Wake County",
+    image: "https://urbanmin.org/logo.png",
+    url: "https://urbanmin.org",
+    telephone: "+1-919-828-2134",
+    email: "info@urbanmin.org",
     priceRange: "$$$$",
     address: {
       "@type": "PostalAddress",
@@ -123,7 +123,7 @@ export function ServiceJsonLd({
   name,
   description,
   url,
-  provider = "Strategic Value+ Solutions",
+  provider = "Urban Ministries of Wake County",
   areaServed = "United States",
 }: ServiceJsonLdProps) {
   const serviceSchema = {
@@ -135,13 +135,13 @@ export function ServiceJsonLd({
     provider: {
       "@type": "Organization",
       name: provider,
-      url: "https://strategicvalueplus.com",
+      url: "https://urbanmin.org",
     },
     areaServed: {
       "@type": "Country",
       name: areaServed,
     },
-    serviceType: "Manufacturing Consulting",
+    serviceType: "Healthcare Services",
   };
 
   return (
@@ -252,10 +252,10 @@ export function ArticleJsonLd({
     },
     publisher: {
       "@type": "Organization",
-      name: "Strategic Value+ Solutions",
+      name: "Urban Ministries of Wake County",
       logo: {
         "@type": "ImageObject",
-        url: "https://strategicvalueplus.com/logo.png",
+        url: "https://urbanmin.org/logo.png",
       },
     },
     mainEntityOfPage: {
@@ -278,14 +278,14 @@ export function WebsiteJsonLd() {
   const websiteSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "Strategic Value+",
-    alternateName: "Strategic Value Plus Solutions",
-    url: "https://strategicvalueplus.com",
+    name: "Urban Ministries",
+    alternateName: "Urban Ministries of Wake County",
+    url: "https://urbanmin.org",
     potentialAction: {
       "@type": "SearchAction",
       target: {
         "@type": "EntryPoint",
-        urlTemplate: "https://strategicvalueplus.com/search?q={search_term_string}",
+        urlTemplate: "https://urbanmin.org/search?q={search_term_string}",
       },
       "query-input": "required name=search_term_string",
     },

@@ -50,6 +50,16 @@ export async function GET(
   }
 }
 
+// POST /api/kiosk/spa-application/[id] - Update a SPA application.
+// navigator.sendBeacon always sends POST, so the exit-time autosave beacon
+// lands here; it applies the same update logic as PATCH.
+export async function POST(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  return PATCH(request, { params });
+}
+
 // PATCH /api/kiosk/spa-application/[id] - Update a SPA application
 export async function PATCH(
   request: NextRequest,

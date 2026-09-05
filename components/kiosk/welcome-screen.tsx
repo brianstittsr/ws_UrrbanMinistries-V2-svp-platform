@@ -1,27 +1,41 @@
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Languages, Clock, CheckCircle, ArrowRight } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Languages, Clock, CheckCircle, ArrowRight, RotateCcw, AlertCircle } from "lucide-react";
 import { Language } from "@/types/kiosk-interview";
+import { sections } from "@/lib/kiosk-interview-questions";
 
 interface WelcomeScreenProps {
   language: Language;
   onLanguageChange: (lang: Language) => void;
   onBegin: () => void;
+  /** Attempts to restore a saved application by id; returns success */
+  onResume?: (applicationId: string) => Promise<boolean>;
 }
 
-export function WelcomeScreen({ language, onLanguageChange, onBegin }: WelcomeScreenProps) {
-  const sections = [
-    { id: "demographics", labelEn: "Patient Information", labelEs: "Información del Paciente" },
-    { id: "additionalQuestions", labelEn: "Additional Questions", labelEs: "Preguntas Adicionales" },
-    { id: "incomeInfo", labelEn: "Income Information", labelEs: "Información de Ingresos" },
-    { id: "housingInfo", labelEn: "Housing Information", labelEs: "Información de Vivienda" },
-    { id: "householdInfo", labelEn: "Household Information", labelEs: "Información del Hogar" },
-    { id: "attestation", labelEn: "Attestation", labelEs: "Declaración" },
-    { id: "signature", labelEn: "Signature", labelEs: "Firma" },
-  ];
+export function WelcomeScreen({ language, onLanguageChange, onBegin, onResume }: WelcomeScreenProps) {
+  const [resumeId, setResumeId] = useState("");
+  const [resumeError, setResumeError] = useState<string | null>(null);
+  const [resuming, setResuming] = useState(false);
+
+  const handleResume = async () => {
+    const id = resumeId.trim();
+    if (!id || !onResume) return;
+    setResuming(true);
+    setResumeError(null);
+    const restored = await onResume(id);
+    if (!restored) {
+      setResumeError(
+        language === "english"
+          ? "No saved application found with that ID."
+          : "No se encontró ninguna solicitud guardada con ese ID."
+      );
+    }
+    setResuming(false);
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
@@ -68,30 +82,44 @@ export function WelcomeScreen({ language, onLanguageChange, onBegin }: WelcomeSc
               <div className="text-center">
                 <p className="text-sm text-blue-800 font-medium">
                   {language === "english"
-                    ? "This interview takes approximately 15-20 minutes"
-                    : "Esta entrevista toma aproximadamente 15-20 minutos"}
+                    ? "This interview takes approximately 20-30 minutes"
+                    : "Esta entrevista toma aproximadamente 20-30 minutos"}
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Section Overview */}
+          {/* Section Overview — derived from the actual interview sections */}
           <div className="mb-8">
             <h2 className="text-lg font-semibold text-gray-900 mb-3 text-center">
-              {language === "english" ? "You will complete 7 sections:" : "Completará 7 secciones:"}
+              {language === "english"
+                ? `You will complete ${sections.length} sections:`
+                : `Completará ${sections.length} secciones:`}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {sections.map((section, i) => (
+              {sections.map((section) => (
                 <div
                   key={section.id}
                   className="flex items-center gap-2 text-sm p-2 rounded bg-gray-50"
                 >
                   <CheckCircle className="h-4 w-4 text-green-600 shrink-0" />
                   <span className="text-gray-700">
-                    {language === "english" ? section.labelEn : section.labelEs}
+                    {language === "english" ? section.titleEn : section.titleEs}
                   </span>
                 </div>
               ))}
+              <div className="flex items-center gap-2 text-sm p-2 rounded bg-gray-50">
+                <CheckCircle className="h-4 w-4 text-green-600 shrink-0" />
+                <span className="text-gray-700">
+                  {language === "english" ? "Attestation" : "Declaración"}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 text-sm p-2 rounded bg-gray-50">
+                <CheckCircle className="h-4 w-4 text-green-600 shrink-0" />
+                <span className="text-gray-700">
+                  {language === "english" ? "Signature" : "Firma"}
+                </span>
+              </div>
             </div>
           </div>
 
@@ -125,6 +153,46 @@ export function WelcomeScreen({ language, onLanguageChange, onBegin }: WelcomeSc
             {language === "english" ? "Begin Interview" : "Comenzar Entrevista"}
             <ArrowRight className="h-5 w-5 ml-2" />
           </Button>
+
+          {/* Resume a saved application */}
+          {onResume && (
+            <div className="mt-6 border-t border-gray-200 pt-6">
+              <p className="text-sm font-medium text-gray-700 mb-2 text-center">
+                {language === "english"
+                  ? "Paused earlier? Enter your Application ID to continue where you left off."
+                  : "¿Pausó antes? Ingrese su ID de Solicitud para continuar donde lo dejó."}
+              </p>
+              <div className="flex gap-2">
+                <Input
+                  value={resumeId}
+                  onChange={(e) => {
+                    setResumeId(e.target.value);
+                    setResumeError(null);
+                  }}
+                  placeholder={
+                    language === "english" ? "Application ID" : "ID de Solicitud"
+                  }
+                  className="text-base h-12"
+                />
+                <Button
+                  variant="outline"
+                  size="lg"
+                  onClick={handleResume}
+                  disabled={!resumeId.trim() || resuming}
+                  className="h-12 px-5"
+                >
+                  <RotateCcw className="h-4 w-4 mr-2" />
+                  {language === "english" ? "Resume" : "Continuar"}
+                </Button>
+              </div>
+              {resumeError && (
+                <p className="text-sm text-red-600 mt-2 flex items-center gap-1">
+                  <AlertCircle className="h-4 w-4" />
+                  {resumeError}
+                </p>
+              )}
+            </div>
+          )}
 
           {/* Privacy Notice */}
           <p className="text-xs text-gray-500 text-center mt-4">

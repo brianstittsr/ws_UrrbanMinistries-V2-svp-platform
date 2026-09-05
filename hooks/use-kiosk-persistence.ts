@@ -10,7 +10,7 @@ interface PersistenceHookReturn {
   state: InterviewState;
   setState: (state: SetStateAction<InterviewState>) => void;
   saveProgress: () => Promise<void>;
-  loadProgress: (applicationId?: string) => Promise<void>;
+  loadProgress: (applicationId?: string) => Promise<boolean>;
   isSaving: boolean;
   lastSaved: Date | null;
   applicationId: string | null;
@@ -59,23 +59,26 @@ export function useKioskPersistence(): PersistenceHookReturn {
     }
   }, [state, applicationId]);
 
-  // Load existing application
-  const loadProgress = useCallback(async (appId?: string) => {
+  // Load existing application. Returns true when progress was restored.
+  const loadProgress = useCallback(async (appId?: string): Promise<boolean> => {
     const idToLoad = appId || applicationId;
-    if (!idToLoad) return;
+    if (!idToLoad) return false;
 
     try {
       const response = await fetch(`/api/kiosk/spa-application/${idToLoad}`);
-      if (!response.ok) return;
+      if (!response.ok) return false;
 
       const { data } = await response.json();
       if (data?.interviewData) {
         setState(data.interviewData);
         setApplicationId(idToLoad);
         setLastSaved(data.lastUpdated ? new Date(data.lastUpdated) : null);
+        return true;
       }
+      return false;
     } catch (error) {
       console.error("Error loading progress:", error);
+      return false;
     }
   }, [applicationId]);
 

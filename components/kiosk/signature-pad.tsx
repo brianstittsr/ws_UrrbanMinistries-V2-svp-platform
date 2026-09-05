@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { PenTool, RefreshCw, Smartphone, QrCode, AlertTriangle, CheckCircle } from "lucide-react";
+import { PenTool, RefreshCw, Smartphone, AlertTriangle, CheckCircle } from "lucide-react";
 import { Language } from "@/types/kiosk-interview";
 import { SignatureQRDisplay } from "@/components/kiosk/signature-qr-display";
 
@@ -28,10 +28,10 @@ export function SignaturePad({
   topazEnabled = true,
   qrEnabled = true,
 }: SignaturePadProps) {
-  const [mode, setMode] = useState<"topaz" | "canvas" | "qr">("topaz");
+  const [mode, setMode] = useState<"topaz" | "canvas" | "qr">("canvas");
   const [topazConnected, setTopazConnected] = useState(false);
-  const [signatureData, setSignatureData] = useState<string | null>(null);
   const [isCapturing, setIsCapturing] = useState(false);
+  const [hasInk, setHasInk] = useState(false);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isDrawing, setIsDrawing] = useState(false);
@@ -61,6 +61,30 @@ export function SignaturePad({
     detectTopaz();
   }, [topazEnabled]);
 
+  // Convert pointer coordinates to canvas-space coordinates.
+  // The canvas is rendered responsive (w-full h-64) but has a fixed internal
+  // resolution, so raw CSS pixel coordinates must be scaled to match.
+  const getCanvasPoint = (
+    e: React.MouseEvent | React.TouchEvent,
+    canvas: HTMLCanvasElement
+  ): { x: number; y: number } => {
+    const rect = canvas.getBoundingClientRect();
+    let clientX: number, clientY: number;
+
+    if ("touches" in e) {
+      clientX = e.touches[0].clientX;
+      clientY = e.touches[0].clientY;
+    } else {
+      clientX = e.clientX;
+      clientY = e.clientY;
+    }
+
+    return {
+      x: (clientX - rect.left) * (canvas.width / rect.width),
+      y: (clientY - rect.top) * (canvas.height / rect.height),
+    };
+  };
+
   // Canvas drawing handlers (fallback)
   const startDrawing = (e: React.MouseEvent | React.TouchEvent) => {
     e.preventDefault();
@@ -71,19 +95,15 @@ export function SignaturePad({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const rect = canvas.getBoundingClientRect();
-    let clientX, clientY;
+    const { x, y } = getCanvasPoint(e, canvas);
 
-    if ("touches" in e) {
-      clientX = e.touches[0].clientX;
-      clientY = e.touches[0].clientY;
-    } else {
-      clientX = e.clientX;
-      clientY = e.clientY;
-    }
-
+    setHasInk(true);
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#111827";
     ctx.beginPath();
-    ctx.moveTo(clientX - rect.left, clientY - rect.top);
+    ctx.moveTo(x, y);
   };
 
   const draw = (e: React.MouseEvent | React.TouchEvent) => {
@@ -94,18 +114,9 @@ export function SignaturePad({
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
 
-    const rect = canvas.getBoundingClientRect();
-    let clientX, clientY;
+    const { x, y } = getCanvasPoint(e, canvas);
 
-    if ("touches" in e) {
-      clientX = e.touches[0].clientX;
-      clientY = e.touches[0].clientY;
-    } else {
-      clientX = e.clientX;
-      clientY = e.clientY;
-    }
-
-    ctx.lineTo(clientX - rect.left, clientY - rect.top);
+    ctx.lineTo(x, y);
     ctx.stroke();
   };
 
@@ -118,14 +129,13 @@ export function SignaturePad({
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    setSignatureData(null);
+    setHasInk(false);
   };
 
   const captureCanvas = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const dataUrl = canvas.toDataURL("image/png");
-    setSignatureData(dataUrl);
     onSignatureComplete(dataUrl);
   };
 
@@ -156,12 +166,11 @@ export function SignaturePad({
             </div>
             {/* Mode Selection */}
             <div className="flex gap-2">
-              {topazEnabled && (
+              {topazEnabled && topazConnected && (
                 <Button
                   variant={mode === "topaz" ? "default" : "outline"}
                   size="sm"
                   onClick={() => setMode("topaz")}
-                  disabled={!topazConnected}
                 >
                   <PenTool className="h-4 w-4 mr-1" />
                   {language === "english" ? "Pad" : "Tableta"}
@@ -279,7 +288,7 @@ export function SignaturePad({
                 <Button
                   className="flex-1 bg-purple-600 hover:bg-purple-700"
                   onClick={captureCanvas}
-                  disabled={!signatureData}
+                  disabled={!hasInk}
                 >
                   <CheckCircle className="h-4 w-4 mr-2" />
                   {language === "english" ? "Submit" : "Enviar"}

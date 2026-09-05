@@ -25,59 +25,55 @@ import {
   BarChart3,
   Globe,
   Zap,
+  Heart,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const services = [
   {
-    title: "V+ EDGE™",
-    href: "/v-edge",
-    description: "Modular Industry 4.0 transformation platform",
+    title: "Kiosk Intake",
+    href: "/kiosk-intake",
+    description: "Multi-modal patient intake with English, Spanish, pictures, and voice",
     icon: Wrench,
     items: [
-      { title: "Lean Manufacturing", href: "/v-edge/lean" },
-      { title: "Automation", href: "/v-edge/automation" },
-      { title: "Quality & ISO", href: "/v-edge/quality" },
-      { title: "Digital Transformation", href: "/v-edge/digital" },
-      { title: "Workforce Development", href: "/v-edge/workforce" },
-      { title: "Reshoring", href: "/v-edge/reshore" },
+      { title: "Patient Registration", href: "/kiosk-intake/registration" },
+      { title: "Document Upload", href: "/kiosk-intake/documents" },
+      { title: "Eligibility Check", href: "/kiosk-intake/eligibility" },
     ],
   },
   {
-    title: "TwinEDGE™",
-    href: "/twinedge",
-    description: "Digital twin technology for simulation and optimization",
+    title: "Referral Tracking",
+    href: "/referral-tracking",
+    description: "Closed-loop referral management with automated follow-up",
     icon: Cpu,
     items: [
-      { title: "Process Simulation", href: "/twinedge/process" },
-      { title: "Supply Chain Modeling", href: "/twinedge/supply-chain" },
-      { title: "Predictive Maintenance", href: "/twinedge/maintenance" },
+      { title: "Create Referral", href: "/referral-tracking/create" },
+      { title: "Track Status", href: "/referral-tracking/status" },
+      { title: "Provider Network", href: "/referral-tracking/providers" },
     ],
   },
   {
-    title: "IntellEDGE™",
-    href: "/intelledge",
-    description: "Executive decision intelligence and AI-powered insights",
+    title: "Client Communications",
+    href: "/communications",
+    description: "Automated reminders, appointment confirmations, and messaging",
     icon: Brain,
     items: [
-      { title: "Command Center", href: "/intelledge/command" },
-      { title: "Analytics Dashboard", href: "/intelledge/analytics" },
-      { title: "Ask IntellEDGE", href: "/intelledge/ask" },
+      { title: "Message Templates", href: "/communications/templates" },
+      { title: "Send Messages", href: "/communications/send" },
+      { title: "Message History", href: "/communications/history" },
     ],
   },
 ];
 
 const resources = [
-  { title: "Case Studies", href: "/case-studies", icon: FileCheck },
-  { title: "Resources", href: "/resources", icon: BarChart3 },
-  { title: "Events", href: "/events", icon: Globe },
-  { title: "FAQ", href: "/faq", icon: Zap },
+  { title: "Patient Resources", href: "/resources/patients", icon: FileCheck },
+  { title: "Volunteer", href: "/resources/volunteer", icon: Users },
+  { title: "Donate", href: "/resources/donate", icon: Heart },
 ];
 
 const companyLinks = [
-  { title: "About Us", href: "/about", icon: Globe },
-  { title: "Leadership Team", href: "/leadership", icon: Users },
-  { title: "Core Team", href: "/company", icon: Users },
+  { title: "About Urban Ministries", href: "/about", icon: Globe },
+  { title: "Contact", href: "/contact", icon: Users },
 ];
 
 export function Navbar() {
@@ -89,16 +85,16 @@ export function Navbar() {
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2">
           <Image
-            src="/VPlus_logo.webp"
-            alt="Strategic Value+ Logo"
+            src="/icons/icon-512x512.svg"
+            alt="Urban Ministries Logo"
             width={48}
             height={48}
             className="h-12 w-auto"
             priority
           />
           <div className="flex flex-col">
-            <span className="text-lg font-bold leading-none">Strategic Value+</span>
-            <span className="text-xs text-muted-foreground">Transforming U.S. Manufacturing</span>
+            <span className="text-lg font-bold leading-none">Urban Ministries</span>
+            <span className="text-xs text-muted-foreground">Renewing Lives. Restoring Hope.</span>
           </div>
         </Link>
 
@@ -279,7 +275,7 @@ export function Navbar() {
                 </Button>
                 <Button className="w-full" asChild>
                   <Link href="/contact" onClick={() => setMobileOpen(false)}>
-                    Get Assessment
+                    Get Help
                   </Link>
                 </Button>
               </div>

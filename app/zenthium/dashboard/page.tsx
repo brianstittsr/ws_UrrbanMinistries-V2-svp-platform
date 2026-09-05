@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,6 +10,14 @@ import { GoogleMap } from "@/components/zenthium/openstreetmap-map";
 import { evaluateSite, SiteEvaluationResult } from "@/lib/zenthium-evaluation";
 
 export default function ZenthiumDashboard() {
+  return (
+    <Suspense>
+      <ZenthiumDashboardInner />
+    </Suspense>
+  );
+}
+
+function ZenthiumDashboardInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const submissionId = searchParams.get("id");

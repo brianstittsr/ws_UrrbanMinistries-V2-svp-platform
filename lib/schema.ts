@@ -1456,6 +1456,483 @@ export interface MattermostPlaybookRunDoc {
 }
 
 // ============================================================================
+// Urban Ministries Kiosk Intake Document Types
+// ============================================================================
+
+/** Kiosk Patient document in Firestore */
+export interface KioskPatientDoc {
+  id: string;
+  // Personal Information
+  firstName: string;
+  lastName: string;
+  dateOfBirth: Timestamp;
+  phone: string;
+  email?: string;
+  preferredLanguage: "english" | "spanish";
+  // Address
+  address?: {
+    street: string;
+    city: string;
+    state: string;
+    zipCode: string;
+  };
+  // Demographics
+  gender?: "male" | "female" | "other" | "prefer_not_to_say";
+  ethnicity?: string;
+  // Household Information
+  householdSize?: number;
+  householdIncome?: number;
+  dependents?: number;
+  // Insurance Information
+  insuranceStatus?: "insured" | "uninsured" | "medicaid" | "medicare" | "other";
+  insuranceProvider?: string;
+  insurancePolicyNumber?: string;
+  // Employment Status
+  employmentStatus?: "employed" | "unemployed" | "retired" | "disabled" | "student";
+  // Medical Information
+  primaryPhysician?: string;
+  allergies?: string[];
+  medications?: string[];
+  // Status
+  status: "active" | "inactive" | "archived";
+  // Timestamps
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+  lastVisit?: Timestamp;
+}
+
+/** Kiosk Intake Session document in Firestore */
+export interface KioskIntakeSessionDoc {
+  id: string;
+  // Session Information
+  sessionId: string; // Unique session identifier for the kiosk visit
+  patientId: string; // Reference to KioskPatientDoc
+  kioskId?: string; // Physical kiosk identifier
+  // Progress Tracking
+  currentStep: number;
+  totalSteps: number;
+  completedSteps: string[];
+  // Session Data
+  formData: Record<string, any>;
+  selectedLanguage: "english" | "spanish";
+  // Status
+  status: "in_progress" | "completed" | "abandoned" | "error";
+  // Completion
+  completedAt?: Timestamp;
+  abandonedAt?: Timestamp;
+  // Timestamps
+  startedAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+/** Kiosk Document document in Firestore */
+export interface KioskDocumentDoc {
+  id: string;
+  patientId: string; // Reference to KioskPatientDoc
+  sessionId?: string; // Reference to KioskIntakeSessionDoc
+  // Document Information
+  documentType: "id" | "insurance" | "income_proof" | "medical_record" | "other";
+  fileName: string;
+  fileUrl: string;
+  fileSize: number;
+  mimeType: string;
+  // Verification
+  verified: boolean;
+  verifiedAt?: Timestamp;
+  verifiedBy?: string;
+  // Timestamps
+  uploadedAt: Timestamp;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+/** Kiosk Eligibility Check document in Firestore */
+export interface KioskEligibilityCheckDoc {
+  id: string;
+  patientId: string; // Reference to KioskPatientDoc
+  sessionId?: string; // Reference to KioskIntakeSessionDoc
+  // Eligibility Criteria
+  incomeEligible: boolean;
+  incomeThreshold: number;
+  reportedIncome: number;
+  residencyEligible: boolean;
+  residencyVerified: boolean;
+  insuranceStatus: "insured" | "uninsured" | "medicaid" | "medicare";
+  // Results
+  eligible: boolean;
+  eligibilityScore: number;
+  eligibilityCategory: "full" | "partial" | "none";
+  // Additional Notes
+  notes?: string;
+  // Timestamps
+  checkedAt: Timestamp;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+/** Kiosk Queue document in Firestore */
+export interface KioskQueueDoc {
+  id: string;
+  patientId: string; // Reference to KioskPatientDoc
+  sessionId: string; // Reference to KioskIntakeSessionDoc
+  // Queue Information
+  queueNumber: number;
+  estimatedWaitTime: number; // in minutes
+  serviceType: "new_patient" | "follow_up" | "urgent" | "prescription";
+  // Status
+  status: "waiting" | "in_service" | "completed" | "no_show" | "cancelled";
+  // Service Information
+  assignedStaffId?: string;
+  serviceStartedAt?: Timestamp;
+  serviceCompletedAt?: Timestamp;
+  // Timestamps
+  queuedAt: Timestamp;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+// ============================================================================
+// Kiosk Interview Review & Reminder Document Types
+// ============================================================================
+
+/** Kiosk Interview Review document — tracks approval readiness per interview */
+export interface KioskInterviewReviewDoc {
+  id: string;
+  patientId: string;
+  sessionId: string;
+  patientName: string;
+  // Review status
+  reviewStatus: "ready_to_approve" | "needs_work" | "pending_review" | "approved" | "denied";
+  // Completeness tracking
+  completedSections: string[];
+  missingSections: string[];
+  missingDocuments: string[];
+  missingFields: string[];
+  // Scores
+  completenessScore: number; // 0-100
+  eligibilityScore: number; // 0-100
+  // Staff review
+  reviewedBy?: string;
+  reviewNotes?: string;
+  approvedBy?: string;
+  approvedAt?: Timestamp;
+  deniedBy?: string;
+  deniedAt?: Timestamp;
+  denialReason?: string;
+  // Timestamps
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+/** Kiosk Patient Reminder document — tracks reminders sent to patients */
+export interface KioskPatientReminderDoc {
+  id: string;
+  patientId: string;
+  reviewId: string;
+  patientName: string;
+  patientPhone?: string;
+  patientEmail?: string;
+  // Reminder details
+  reminderType: "missing_document" | "missing_information" | "signature_needed" | "follow_up" | "appointment" | "custom";
+  title: string;
+  message: string;
+  missingItems: string[];
+  // Delivery
+  deliveryMethod: "sms" | "email" | "phone_call" | "in_person" | "portal";
+  // Status
+  status: "pending" | "sent" | "delivered" | "acknowledged" | "resolved" | "expired";
+  sentAt?: Timestamp;
+  acknowledgedAt?: Timestamp;
+  resolvedAt?: Timestamp;
+  // Scheduling
+  scheduledFor?: Timestamp;
+  expiresAt?: Timestamp;
+  // Staff
+  createdBy: string;
+  resolvedBy?: string;
+  resolutionNotes?: string;
+  // Timestamps
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+/** Kiosk Document Upload Link — tokenized link for remote document scanning */
+export interface KioskDocumentUploadLinkDoc {
+  id: string;
+  token: string;
+  patientId: string;
+  reviewId?: string;
+  reminderId?: string;
+  patientName: string;
+  // What documents are requested
+  requestedDocuments: string[];
+  // Uploaded documents
+  uploadedDocuments: {
+    fileName: string;
+    fileUrl: string;
+    fileSize: number;
+    mimeType: string;
+    documentType: string;
+    uploadedAt: Timestamp;
+    // AI quality validation
+    qualityCheck: {
+      passed: boolean;
+      inFocus: boolean;
+      noFingerBlocking: boolean;
+      documentVisible: boolean;
+      score: number; // 0-100
+      issues: string[];
+    };
+  }[];
+  // Status
+  status: "active" | "expired" | "completed";
+  maxUploads: number;
+  expiresAt: Timestamp;
+  // Timestamps
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+  createdBy: string;
+}
+
+/** Kiosk Signature Session — tokenized session for phone-based signature capture */
+export interface KioskSignatureSessionDoc {
+  id: string;
+  token: string;
+  patientId: string;
+  sessionId?: string;
+  applicationId?: string;
+  patientName: string;
+  // Signature data
+  signatureDataUrl?: string;
+  signedAt?: Timestamp;
+  // Status
+  status: "pending" | "signed" | "expired";
+  // Session settings
+  language: "english" | "spanish";
+  expiresAt: Timestamp;
+  // Timestamps
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+  createdBy: string;
+}
+
+/** Kiosk SPA Application — complete interview data for one-question-at-a-time system */
+export interface KioskSpaApplicationDoc {
+  id: string;
+  patientId: string;
+  sessionId: string;
+  // Section completion tracking
+  completedSections: string[];
+  // All form data stored as typed object
+  demographics: {
+    firstName: string;
+    lastName: string;
+    dateOfBirth: string;
+    gender: string;
+    ssn?: string;
+    citizenshipStatus: string;
+    taxId?: string;
+    additionalIdType?: string;
+    additionalIdExpiration?: string;
+    maritalStatus: string;
+    legallyMarried: string;
+    race: string;
+    ethnicity: string;
+    residentialAddress: {
+      street: string;
+      apt?: string;
+      city: string;
+      zipCode: string;
+    };
+    homePhone?: string;
+    cellPhone: string;
+    preferredPhoneType?: string;
+    secondaryPhone?: string;
+    hasSmartphone: boolean;
+    textConsent: boolean;
+    email?: string;
+    mailingAddressSame: boolean;
+    mailingAddress?: {
+      street: string;
+      apt?: string;
+      city: string;
+      zipCode: string;
+    };
+    emergencyContact?: {
+      name: string;
+      relationship: string;
+      phone: string;
+      allowMedicalInfo?: string;
+    };
+    medicaidScreeningStatus?: string;
+    advocateName?: string;
+    advocatePhone?: string;
+    ncResident: string;
+    applicationType: string;
+    hasMedicalInsurance: string;
+    medicaidId?: string;
+    appliedForBenefits: string;
+    benefitsAppliedFor?: string;
+    fullTimeStudent: string;
+    university?: string;
+    transportation: string;
+    transportationOther?: string;
+    currentlyPregnant: string;
+  };
+  additionalQuestions: {
+    seenByPcpLastYear: string;
+    pcpWhere?: string;
+    pcpWhen?: string;
+    pcpWhyStopped?: string;
+    pcpFutureAppts?: string;
+    seenAtWakeMed: string;
+    wakeMedWhen?: string;
+    wakeMedWhat?: string;
+    seenAtUNC: string;
+    uncWhen?: string;
+    uncWhat?: string;
+    seenAtDuke: string;
+    dukeWhen?: string;
+    dukeWhat?: string;
+    pcpPolicyAcknowledged: boolean;
+    educationLevel: string;
+    internetAccess: string;
+    printerAccess: string;
+    emailAtcLetter: string;
+    telehealthCapable: string;
+    readLanguage: string;
+    readUnable: boolean;
+    writeLanguage: string;
+    writeUnable: boolean;
+    speakLanguage: string;
+    interpreterNeeded: boolean;
+  };
+  incomeInfo: {
+    worked10YearsUS: string;
+    receivingSSD: string;
+    receivingSSI: string;
+    ssiStartDate?: string;
+    employmentStatus: string;
+    healthInsuranceOffered?: string;
+    employerName?: string;
+    employerPhone?: string;
+    workDescription?: string;
+    incomeSources: {
+      employment?: number;
+      unemployment?: number;
+      retirement?: number;
+      socialSecurity?: number;
+      veteran?: number;
+      other?: number;
+    };
+    monthlyTotal?: number;
+    yearlyTotal?: number;
+    dependentOnTaxes: string;
+    dependentName?: string;
+    dependentRelationship?: string;
+    noIncomeHowPayExpenses?: string;
+    hasBankAccounts?: string;
+    bankName?: string;
+    bankAccountTypes?: string[];
+    ownsOtherProperty?: string;
+    publicAssistanceTypes?: string[];
+    livingWith: string;
+    filedTaxes: string;
+    taxDependentsNotInHousehold?: string;
+  };
+  spouseInfo?: {
+    firstName: string;
+    lastName: string;
+    dateOfBirth: string;
+    gender: string;
+    ssn?: string;
+    citizenshipStatus: string;
+    taxId?: string;
+    contactMethod: string;
+    employmentStatus: string;
+    employerName?: string;
+    employerPhone?: string;
+    healthInsuranceOffered?: string;
+  };
+  housingInfo: {
+    livingSituation: string;
+    livingSituationOther?: string;
+    tenureStatus?: string;
+    tenureOther?: string;
+    monthlyRent?: number;
+    section8Housing: string;
+    section8Amount?: number;
+    foodStamps: string;
+    foodStampsAmount?: number;
+    foodPantry60Days: string;
+    foodPantryWhere?: string;
+    foodPantryHowOften?: string;
+    familySupport: string;
+    familySupportDescribe?: string;
+    childSupport: string;
+    supporterName?: string;
+    supporterRelationship?: string;
+  };
+  householdInfo: {
+    totalMembers: number;
+    members: {
+      relationship: string;
+      name: string;
+      dateOfBirth: string;
+      insured: string;
+      odcPatient: string;
+      poc: string;
+      employment: string;
+      incomeSource: string;
+      monthlyIncome?: number;
+      yearlyIncome?: number;
+      filedTaxes?: string;
+    }[];
+    totalHouseholdIncome?: number;
+    childOnMedicaid?: string;
+    financialAssistance?: string;
+    coveringRent?: string;
+    behindOnBills?: string;
+  };
+  // Attestation
+  attestations: { paragraphId: string; acknowledged: boolean; acknowledgedAt: Timestamp }[];
+  // Signature
+  signatureDataUrl: string;
+  signedAt: Timestamp;
+  // Status
+  status: "in_progress" | "completed" | "submitted";
+  language: "english" | "spanish";
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+/** Kiosk Form Template — PDF form template with field mappings for prepopulation */
+export interface KioskFormTemplateDoc {
+  id: string;
+  name: string;
+  description: string;
+  category: "required" | "optional";
+  triggerCondition?: string; // e.g. "incomeInfo.employmentStatus === 'self_employed'"
+  pageCount: number;
+  // PDF storage
+  pdfStorageUrl: string; // Firebase Storage URL for blank template
+  pdfFileName: string;
+  // Field mappings
+  fieldMappings: {
+    pdfFieldName: string;
+    dataPath: string; // dot-notation path into KioskSpaApplicationDoc
+    format?: string; // e.g. "lastFirst" for "Garcia, Maria" or "fullAddress"
+  }[];
+  // Status
+  status: "active" | "inactive";
+  version: number;
+  // Timestamps
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+  createdBy: string;
+}
+
+// ============================================================================
 // Collection Names
 // ============================================================================
 
@@ -1542,6 +2019,18 @@ export const COLLECTIONS = {
   ZENTHIUM_MEETINGS: "zenthiumMeetings",
   ZENTHIUM_DIRECT_CONTACTS: "zenthiumDirectContacts",
   ZENTHIUM_STATUS_HISTORY: "zenthiumStatusHistory",
+  // Urban Ministries Kiosk Intake
+  KIOSK_PATIENTS: "kioskPatients",
+  KIOSK_INTAKE_SESSIONS: "kioskIntakeSessions",
+  KIOSK_DOCUMENTS: "kioskDocuments",
+  KIOSK_ELIGIBILITY_CHECKS: "kioskEligibilityChecks",
+  KIOSK_QUEUE: "kioskQueue",
+  KIOSK_INTERVIEW_REVIEWS: "kioskInterviewReviews",
+  KIOSK_PATIENT_REMINDERS: "kioskPatientReminders",
+  KIOSK_DOCUMENT_UPLOAD_LINKS: "kioskDocumentUploadLinks",
+  KIOSK_SIGNATURE_SESSIONS: "kioskSignatureSessions",
+  KIOSK_SPA_APPLICATIONS: "kioskSpaApplications",
+  KIOSK_FORM_TEMPLATES: "kioskFormTemplates",
 } as const;
 
 // ============================================================================
@@ -1601,6 +2090,19 @@ export const tractionIssuesCollection = () => getCollection<TractionIssueDoc>(CO
 export const tractionTodosCollection = () => getCollection<TractionTodoDoc>(COLLECTIONS.TRACTION_TODOS);
 export const tractionMeetingsCollection = () => getCollection<TractionMeetingDoc>(COLLECTIONS.TRACTION_MEETINGS);
 export const tractionTeamMembersCollection = () => getCollection<TractionTeamMemberDoc>(COLLECTIONS.TRACTION_TEAM_MEMBERS);
+
+// Urban Ministries Kiosk Intake collection references
+export const kioskPatientsCollection = () => getCollection<KioskPatientDoc>(COLLECTIONS.KIOSK_PATIENTS);
+export const kioskIntakeSessionsCollection = () => getCollection<KioskIntakeSessionDoc>(COLLECTIONS.KIOSK_INTAKE_SESSIONS);
+export const kioskDocumentsCollection = () => getCollection<KioskDocumentDoc>(COLLECTIONS.KIOSK_DOCUMENTS);
+export const kioskEligibilityChecksCollection = () => getCollection<KioskEligibilityCheckDoc>(COLLECTIONS.KIOSK_ELIGIBILITY_CHECKS);
+export const kioskQueueCollection = () => getCollection<KioskQueueDoc>(COLLECTIONS.KIOSK_QUEUE);
+export const kioskInterviewReviewsCollection = () => getCollection<KioskInterviewReviewDoc>(COLLECTIONS.KIOSK_INTERVIEW_REVIEWS);
+export const kioskPatientRemindersCollection = () => getCollection<KioskPatientReminderDoc>(COLLECTIONS.KIOSK_PATIENT_REMINDERS);
+export const kioskDocumentUploadLinksCollection = () => getCollection<KioskDocumentUploadLinkDoc>(COLLECTIONS.KIOSK_DOCUMENT_UPLOAD_LINKS);
+export const kioskSignatureSessionsCollection = () => getCollection<KioskSignatureSessionDoc>(COLLECTIONS.KIOSK_SIGNATURE_SESSIONS);
+export const kioskSpaApplicationsCollection = () => getCollection<KioskSpaApplicationDoc>(COLLECTIONS.KIOSK_SPA_APPLICATIONS);
+export const kioskFormTemplatesCollection = () => getCollection<KioskFormTemplateDoc>(COLLECTIONS.KIOSK_FORM_TEMPLATES);
 
 // ============================================================================
 // Subcollection Helpers

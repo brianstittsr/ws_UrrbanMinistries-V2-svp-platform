@@ -87,49 +87,15 @@ import {
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
-const mainNavItems = [
+const mainNavItems: { title: string; href: string; icon: any; badge?: string }[] = [
   {
-    title: "Command Center",
-    href: "/portal/command-center",
+    title: "Dashboard",
+    href: "/portal",
     icon: LayoutDashboard,
-  },
-  {
-    title: "Opportunities",
-    href: "/portal/opportunities",
-    icon: Target,
-    badge: "5",
-  },
-  {
-    title: "Projects",
-    href: "/portal/projects",
-    icon: FolderKanban,
-    badge: "3",
-  },
-  {
-    title: "Affiliates",
-    href: "/portal/affiliates",
-    icon: Users,
-  },
-  {
-    title: "Customers",
-    href: "/portal/customers",
-    icon: Building,
   },
 ];
 
 const workItems = [
-  {
-    title: "Apollo Search",
-    href: "/portal/apollo-search",
-    icon: Search,
-    badge: "AI",
-  },
-  {
-    title: "Supplier Search",
-    href: "/portal/supplier-search",
-    icon: Factory,
-    badge: "AI",
-  },
   {
     title: "Documents",
     href: "/portal/documents",
@@ -139,11 +105,6 @@ const workItems = [
     title: "Calendar",
     href: "/portal/calendar",
     icon: Calendar,
-  },
-  {
-    title: "Availability",
-    href: "/portal/availability",
-    icon: CalendarDays,
   },
   {
     title: "Meetings",
@@ -156,55 +117,9 @@ const workItems = [
     icon: CheckSquare,
   },
   {
-    title: "Networking",
-    href: "/portal/networking",
-    icon: Handshake,
-  },
-  {
-    title: "Deals",
-    href: "/portal/deals",
-    icon: DollarSign,
-  },
-  {
-    title: "LinkedIn Content",
-    href: "/portal/linkedin-content",
-    icon: Linkedin,
-    badge: "AI",
-  },
-  {
-    title: "EOS2 Dashboard",
-    href: "/portal/eos2",
-    icon: Target,
-    badge: "EOS",
-  },
-  {
-    title: "AI Workforce",
-    href: "/portal/ai-workforce",
-    icon: Bot,
-    badge: "AI",
-  },
-  {
-    title: "Proposal Creator",
-    href: "/portal/proposals",
-    icon: FileText,
-    badge: "AI",
-  },
-  {
-    title: "GoHighLevel",
-    href: "/portal/gohighlevel",
-    icon: Plug,
-    badge: "CRM",
-  },
-  {
     title: "Bug Tracker",
     href: "/portal/bug-tracker",
     icon: Bug,
-  },
-  {
-    title: "SVP Tools",
-    href: "/portal/svp-tools",
-    icon: Sparkles,
-    badge: "AI",
   },
 ];
 
@@ -239,6 +154,41 @@ const adminItems = [
     href: "/portal/admin/zenthium-referrals",
     icon: Database,
     badge: "NEW",
+  },
+];
+
+const urbanMinistriesItems: { title: string; href: string; icon: any; badge?: string }[] = [
+  {
+    title: "Dashboard",
+    href: "/portal/admin/urban-ministries",
+    icon: LayoutDashboard,
+  },
+  {
+    title: "Kiosk Intake Admin",
+    href: "/portal/admin/urban-ministries/kiosk",
+    icon: Users,
+    badge: "NEW",
+  },
+  {
+    title: "Interview Reviews",
+    href: "/portal/admin/urban-ministries/kiosk/reviews",
+    icon: UserCheck,
+    badge: "NEW",
+  },
+  {
+    title: "Kiosk Intake",
+    href: "/portal/admin/urban-ministries/kiosk-intake",
+    icon: Users,
+  },
+  {
+    title: "Referral Tracking",
+    href: "/portal/admin/urban-ministries/referrals",
+    icon: CheckSquare,
+  },
+  {
+    title: "Communications",
+    href: "/portal/admin/urban-ministries/communications",
+    icon: MessageSquare,
   },
 ];
 
@@ -279,6 +229,7 @@ export const ALL_NAV_ITEMS = [
   ...aiItems.map(item => ({ ...item, section: "Intelligence" })),
   ...adminItems.map(item => ({ ...item, section: "Admin" })),
   ...initiativeItems.map(item => ({ ...item, section: "Initiatives" })),
+  ...urbanMinistriesItems.map(item => ({ ...item, section: "Urban Ministries" })),
 ];
 
 export function PortalSidebar() {
@@ -369,6 +320,7 @@ export function PortalSidebar() {
     intelligence: true,
     admin: false,
     initiatives: false,
+    urbanMinistries: false,
   });
 
   const toggleSection = (section: keyof typeof openSections) => {
@@ -380,15 +332,15 @@ export function PortalSidebar() {
       <SidebarHeader className="border-b border-sidebar-border">
         <Link href="/portal" className="flex items-center gap-2 px-2 py-4">
           <NextImage
-            src="/VPlus_logo.webp"
-            alt="Strategic Value+ Logo"
+            src="/icons/icon-512x512.svg"
+            alt="Urban Ministries Logo"
             width={40}
             height={40}
             style={{ width: 'auto', height: 'auto' }}
           />
           <div className="flex flex-col">
-            <span className="text-lg font-bold leading-none">Strategic Value+</span>
-            <span className="text-xs text-sidebar-foreground/60">Business Portal</span>
+            <span className="text-lg font-bold leading-none">Urban Ministries</span>
+            <span className="text-xs text-sidebar-foreground/60">Automation Platform</span>
           </div>
         </Link>
       </SidebarHeader>
@@ -577,6 +529,47 @@ export function PortalSidebar() {
                       </SidebarMenuItem>
                     );
                   })}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </CollapsibleContent>
+          </SidebarGroup>
+        </Collapsible>
+
+        {/* Urban Ministries */}
+        <Collapsible open={openSections.urbanMinistries} onOpenChange={() => toggleSection("urbanMinistries")}>
+          <SidebarGroup>
+            <CollapsibleTrigger asChild>
+              <SidebarGroupLabel className="cursor-pointer hover:bg-sidebar-accent/50 rounded-md flex items-center justify-between pr-2">
+                <span>Urban Ministries</span>
+                {openSections.urbanMinistries ? (
+                  <ChevronDown className="h-4 w-4 text-sidebar-foreground/60" />
+                ) : (
+                  <ChevronRight className="h-4 w-4 text-sidebar-foreground/60" />
+                )}
+              </SidebarGroupLabel>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {urbanMinistriesItems.map((item) => (
+                    <SidebarMenuItem key={item.href}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={pathname === item.href || pathname.startsWith(item.href)}
+                        tooltip={item.title}
+                      >
+                        <Link href={item.href}>
+                          <item.icon className="h-4 w-4" />
+                          <span>{item.title}</span>
+                          {item.badge && (
+                            <SidebarMenuBadge className="bg-green-600 text-white">
+                              {item.badge}
+                            </SidebarMenuBadge>
+                          )}
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
                 </SidebarMenu>
               </SidebarGroupContent>
             </CollapsibleContent>

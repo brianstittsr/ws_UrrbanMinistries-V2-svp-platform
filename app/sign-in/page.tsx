@@ -121,10 +121,10 @@ export default function SignInPage() {
         <div className="flex flex-col items-center mb-8">
           <Link href="/" className="flex flex-col items-center gap-3 group">
             <div className="relative">
-              <div className="absolute -inset-2 bg-gradient-to-r from-[#C8A951] to-[#a08840] rounded-full blur-lg opacity-30 group-hover:opacity-50 transition-opacity" />
+              <div className="absolute -inset-2 bg-gradient-to-r from-green-600 to-green-700 rounded-full blur-lg opacity-30 group-hover:opacity-50 transition-opacity" />
               <Image
-                src="/VPlus_logo.webp"
-                alt="Strategic Value+ Logo"
+                src="/icons/icon-512x512.svg"
+                alt="Urban Ministries Logo"
                 width={80}
                 height={80}
                 className="relative h-20 w-auto"
@@ -132,8 +132,8 @@ export default function SignInPage() {
               />
             </div>
             <div className="text-center">
-              <h1 className="text-2xl font-bold text-foreground">Strategic Value+</h1>
-              <p className="text-sm text-muted-foreground">Transforming U.S. Manufacturing</p>
+              <h1 className="text-2xl font-bold text-foreground">Urban Ministries</h1>
+              <p className="text-sm text-muted-foreground">Renewing lives. Restoring hope.</p>
             </div>
           </Link>
         </div>
@@ -143,7 +143,7 @@ export default function SignInPage() {
           <CardHeader className="space-y-1 pb-4">
             <CardTitle className="text-2xl text-center">Welcome Back</CardTitle>
             <CardDescription className="text-center">
-              Sign in to access your V+ Portal
+              Sign in to access your Urban Ministries Portal
             </CardDescription>
           </CardHeader>
           <CardContent>

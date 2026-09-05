@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { QRCodeSVG } from "qrcode.react";
 import { 
   QrCode, 
   Smartphone, 
@@ -290,11 +291,9 @@ export function QRCodeDisplay({ patientId, patientName, language, onComplete, on
           <div className="flex flex-col items-center space-y-4">
             {qrUrl && (
               <div className="relative">
-                <iframe
-                  src={`https://api.qrserver.com/v1/create-qr-code/?size=256x256&data=${encodeURIComponent(qrUrl)}`}
-                  className="w-64 h-64 border-2 border-gray-200 rounded-lg"
-                  title="Document Upload QR Code"
-                />
+                <div className="bg-white p-2 border-2 border-gray-200 rounded-lg">
+                  <QRCodeSVG value={qrUrl} size={256} />
+                </div>
                 {polling && (
                   <div className="absolute inset-0 flex items-center justify-center bg-white bg-opacity-90 rounded-lg">
                     <Loader2 className="h-8 w-8 animate-spin text-blue-600" />

@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
       .orderBy("createdAt", "desc")
       .get();
 
-    const submissions = snapshot.docs.map((doc) => {
+    const submissions: any[] = snapshot.docs.map((doc) => {
       const data = doc.data();
       return {
         id: doc.id,
